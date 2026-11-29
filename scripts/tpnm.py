@@ -19,13 +19,16 @@ cur=int(re.search(r'id="hdnWeek" value="(\d+)"',h).group(1));cy=int(re.search(r'
 for w in range(1,cur+1):
     f=os.path.join(RAW,f'{w:02d}wknm{str(cy)[2:]}.pdf')
     if ispdf(f) and w<cur-1:continue
-    try:
-        p=get(BASE+'Weekly',urllib.parse.urlencode({'__RequestVerificationToken':tok,'year':cy,'week':w}).encode()).decode('utf8','ignore')
-        m=re.search(r'fileName=\d+wknm\d+\.pdf[^"]*',p)
-        if not m:continue
-        d=get(BASE+'DownloadFile?'+m.group(0).replace('&amp;','&'),t=300)
-        if d[:4]==b'%PDF':open(f,'wb').write(d);print('got',f,len(d))
-    except Exception as e:print('week',w,e)
+    for tr in range(4):
+        try:
+            p=get(BASE+'Weekly',urllib.parse.urlencode({'__RequestVerificationToken':tok,'year':cy,'week':w}).encode()).decode('utf8','ignore')
+            m=re.search(r'fileName=\d+wknm\d+\.pdf[^"]*',p)
+            if not m:continue
+            d=get(BASE+'DownloadFile?'+m.group(0).replace('&amp;','&'),t=300)
+            if d[:4]==b'%PDF':open(f,'wb').write(d);print('got',f,len(d));break
+            print('week',w,'not a PDF, retry')
+        except Exception as e:print('week',w,e)
+        import time;time.sleep(5)
 here=os.path.dirname(os.path.abspath(__file__))
 import shutil
 for f in os.listdir(RAW):
