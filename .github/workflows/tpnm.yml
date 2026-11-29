@@ -1,0 +1,25 @@
+name: T&P notices and cyclones
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: navwarn, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with: { path: tpraw, key: "tpraw-${{ github.run_id }}", restore-keys: "tpraw-" }
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: python3 scripts/tc.py navwarn/tc.json || echo "cyclones failed"
+      - run: |
+          H=$(date -u +%H)
+          if [ ! -s navwarn/tp.json ] || [ "$H" = "05" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python3 scripts/tpnm.py tpraw navwarn/tp.json || echo "T&P failed"; fi
+      - run: |
+          git config user.name "navwarn-bot"; git config user.email "actions@users.noreply.github.com"
+          git add navwarn/tp.json navwarn/tc.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -qm "T&P / cyclones $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
