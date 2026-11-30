@@ -3026,13 +3026,15 @@ const CH_GEBCO_FLAT={sn:'Bathymetry',t:'wms',u:'https://wms.gebco.net/mapserv?',
 const OCEAN_BASE={sn:'Ocean base',t:'xyz',u:'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',mz:16,a:'Esri, Garmin, GEBCO, NOAA NGDC'};
 const OCEAN_REF={sn:'Sea names',t:'xyz',u:'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}',mz:16};
 const ENC_DP='{"ECDISParameters":{"version":"10.9","DynamicParameters":{"Parameter":[{"name":"DisplayFrames","value":1},{"name":"DisplayFrameText","value":1}]}}}';
-const ENC_US={sn:'ENC US',t:'wms',dp:ENC_DP,u:'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/ENCOnline/MapServer/exts/MaritimeChartService/WMSServer?',l:'1,2,3,4,5,6,7',a:'ENC: NOAA Office of Coast Survey',opt:1};
-const ENC_CA={sn:'ENC Canada',t:'wms',dp:ENC_DP,u:'https://egisp.dfo-mpo.gc.ca/arcgis/rest/services/chs/ENC_MaritimeChartService/MapServer/exts/MaritimeChartService/WMSServer?',l:'1,2,3,4,5,6,7',a:'ENC: Canadian Hydrographic Service (OGL-Canada)',opt:1};
+const ENC_US={sn:'ENC US',t:'wms',u:'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/ENCOnline/MapServer/exts/MaritimeChartService/WMSServer?',l:'1,2,3,4,5,6,7',a:'ENC: NOAA Office of Coast Survey',opt:1};
+const ENC_CA={sn:'ENC Canada',t:'wms',u:'https://egisp.dfo-mpo.gc.ca/arcgis/rest/services/chs/ENC_MaritimeChartService/MapServer/exts/MaritimeChartService/WMSServer?',l:'1,2,3,4,5,6,7',a:'ENC: Canadian Hydrographic Service (OGL-Canada)',opt:1};
+const CH_NO={sn:'Norway sea chart',t:'xyz',u:'https://cache.kartverket.no/v1/wmts/1.0.0/sjokartraster/default/webmercator/{z}/{y}/{x}.png',mz:17,a:'Sea chart: © Kartverket (CC BY 4.0) – not for navigation',bx:[[57.5,71.5,3,31.5],[73.5,81,9,35]]};
+const CH_FI={sn:'Finland sea chart',t:'xyz',u:'https://julkinen.traficom.fi/rasteripalvelu/wmts/rest/Traficom:Merikarttasarjat%20public/default/WGS84_Pseudo-Mercator/WGS84_Pseudo-Mercator:{z}/{y}/{x}?format=image/png',mz:15,a:'Nautical charts: Finnish Transport and Communications Agency Traficom (CC BY 4.0) – not for navigation',bx:[[59.5,70.2,19,31.7]]};
 const CHARTS={
  street:{n:'Street',specs:[{sn:'Street map',t:'xyz',u:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png',mz:19,a:'© OpenStreetMap contributors © CARTO'}],
   note:'<b>Street</b> · OpenStreetMap + OpenSeaMap buoys & lights'},
- enc:{n:'ENC chart',specs:[OCEAN_BASE,OCEAN_REF,ENC_US,ENC_CA],
-  note:'<b>ENC chart</b> · worldwide depth chart · official S-52 ENC in US &amp; Canadian waters (zoom 9+) · your own chart file (.mbtiles) can be added'},
+ enc:{n:'ENC chart',specs:[OCEAN_BASE,OCEAN_REF,ENC_US,ENC_CA,CH_NO,CH_FI],
+  note:'<b>ENC chart</b> · worldwide depth chart · large-scale official charts: US &amp; Canada (ENC), Norway and Finland (raster) · your own chart file (.mbtiles) can be added'},
  offline:{n:'Offline',specs:[],note:'<b>Plain chart</b> · coastline and depth tint drawn by the app (Natural Earth 1:50m) – works with no internet'}
 };
 const SEAMARKS={sn:'Seamarks',t:'xyz',u:'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',mz:18,a:'Seamarks © OpenSeaMap'};
@@ -3040,7 +3042,9 @@ let MBT=null;
 function mbtUrl(z,x,y){if(!MBT)return null;const n=1<<z;x=((x%n)+n)%n;const key=z+'/'+x+'/'+y;if(MBT.cache.has(key))return MBT.cache.get(key);
  let u=null;try{const st=MBT.q;st.bind([z,x,n-1-y]);if(st.step()){const d=st.get()[0];u=URL.createObjectURL(new Blob([d],{type:MBT.mime}))}st.reset()}catch(e){}
  MBT.cache.set(key,u);return u}
+function bxHit(B,x,y,z){const n=1<<z,lo0=x/n*360-180,lo1=(x+1)/n*360-180,la=k=>Math.atan(Math.sinh(Math.PI*(1-2*k/n)))*180/Math.PI,laN=la(y),laS=la(y+1);return B.some(b=>laS<=b[1]&&laN>=b[0]&&lo1>=b[2]&&lo0<=b[3])}
 function tileUrl(s,x,y,z){const n=1<<z;if(y<0||y>=n)return null;x=((x%n)+n)%n;
+ if(s.bx&&!bxHit(s.bx,x,y,z))return null;
  if(s.t==='xyz')return s.u.replace('{s}','abc'[(x+y)%3]).replace('{z}',z).replace('{x}',x).replace('{y}',y);
  if(s.t==='mbt')return mbtUrl(z,x,y);
  const R=20037508.342789244,sz=2*R/n,x0=-R+x*sz,y1=R-y*sz;
