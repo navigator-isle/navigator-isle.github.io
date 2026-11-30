@@ -1716,6 +1716,7 @@ details.stree[data-leaf]>summary::before,details.stree[data-leaf]>summary::marke
 body.mf #hSel select{display:none!important}
 #hSel .dn{display:flex;gap:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px}
 #hSel .dn button{width:38px;height:32px;border:0;border-radius:999px;background:transparent;color:#9fb0c8;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .15s,color .15s}
+#hSel .dn.ch{margin-right:6px}#hSel .dn.ch button{width:auto;min-width:44px;padding:0 9px;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.2px}#hSel .dn.ch button.on{background:#3b8cff;color:#04121f}
 #hSel .dn button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #hSel .dn button[data-s=night] svg path:first-child{fill:currentColor;fill-opacity:.18}#hSel .dn button svg .st{fill:currentColor;stroke:none}
 #hSel .dn button.on[data-s=day]{background:#3b8cff;color:#04121f}#hSel .dn button.on[data-s=night]{background:#7a1f1f;color:#ffb3b3}
@@ -2051,8 +2052,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 <div class="banner" id="banner"></div>
 <div class="lkbar" id="lkPP" style="display:none"><span><b>Trial ended – view only.</b> Your plans are safe. Unlock to plan and edit again.</span><button onclick="payOpen()">Unlock ₱200</button></div>
 <div class="card map"><div class="mapwrap flush"><div id="map"></div>
- <div class="mapctl"><select id="chartSel" style="display:none"><option value="enc">Sea chart</option><option value="offline">Offline</option></select>
-  <div class="seg" id="chartSeg" aria-label="Chart"><button data-c="enc">⚓ Sea</button><button data-c="offline">⬡ Plain</button></div>
+ <div class="mapctl"><select id="chartSel" style="display:none"><option value="enc">ENC chart</option><option value="offline">Offline</option></select>
   <div class="seg sm" id="schemeSeg" aria-label="Colour scheme"><button data-s="day" class="on">Day</button><button data-s="dusk">Dusk</button><button data-s="night">Night</button></div></div>
  <div class="mtools"><button onclick="mapZoom(1)" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button onclick="mapZoom(-1)" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button onclick="mapHome()" title="Whole route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/></svg></button><button id="gpsBtn" onclick="gpsCentre()" title="My position (GPS)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><button id="fixBtn" onclick="fixOpen()" title="Position fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/></svg></button><button id="monBtn" onclick="toggleMonitor()" title="Own ship / monitoring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l4.5 15L12 15.5l-4.5 3z"/></svg></button><button id="maxBtn" onclick="toggleMax()" title="Full screen chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5l-6 6M4.5 19.5l6-6"/></svg></button><button id="editBtn" onclick="toggleEdit()" title="Edit route waypoints"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5l3 3L8.5 18.5l-4 1 1-4z"/><path d="M13.5 7.5l3 3"/></svg></button><button id="folBtn" onclick="MON.follow=!MON.follow;this.classList.toggle('on',MON.follow)" title="Follow own ship" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5l2.6 8.5L12 14.3 9.4 16z"/></svg></button></div>
  <div class="drawmenu" id="drawMenu"><div style="font-size:11px;font-weight:800;color:var(--mut);padding:2px 4px">U – USER CHART</div><button onclick="startDraw('nogo')">⛔ No-go area</button><button onclick="startDraw('dng')">⚠ Danger point</button><button onclick="startDraw('note')">📝 Note</button><button onclick="toggleUsrList()">☰ My marks</button></div>
@@ -2069,7 +2069,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 
  </div>
  <div class="gpstag" id="gpsTag"></div>
- <div class="msel" id="hSel"><select id="hChart" aria-label="Chart" hidden><option value="offline">Plain chart</option><option value="enc">Chart file</option></select><select id="hScheme" aria-label="Display" hidden><option value="day">Day</option><option value="night">Night</option></select><div class="dn" role="group" aria-label="Day or night display"><button type="button" data-s="day" onclick="setScheme('day')" title="Day display" aria-label="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button><button type="button" data-s="night" onclick="setScheme('night')" title="Night display (dark, red-tinted for the bridge)" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="st"/></svg></button></div></div></div>
+ <div class="msel" id="hSel"><select id="hChart" aria-label="Chart" hidden><option value="offline">Plain chart</option><option value="enc">Chart file</option></select><select id="hScheme" aria-label="Display" hidden><option value="day">Day</option><option value="night">Night</option></select><div class="dn ch" role="group" aria-label="Chart type"><button type="button" data-c="offline" onclick="setChart('offline')" title="Plain chart (offline)" aria-label="Plain chart">Plain</button><button type="button" data-c="enc" onclick="setChart('enc')" title="ENC chart (needs internet)" aria-label="ENC chart">ENC</button></div><div class="dn" role="group" aria-label="Day or night display"><button type="button" data-s="day" onclick="setScheme('day')" title="Day display" aria-label="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button><button type="button" data-s="night" onclick="setScheme('night')" title="Night display (dark, red-tinted for the bridge)" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="st"/></svg></button></div></div></div>
   <div class="mkey"><span class="mapfoot" id="chartStat"></span></div>
 </div>
 <div class="wscrim" id="wScrim" onclick="toggleWPanel(false)"></div>
@@ -3031,8 +3031,8 @@ const ENC_CA={sn:'ENC Canada',t:'wms',dp:ENC_DP,u:'https://egisp.dfo-mpo.gc.ca/a
 const CHARTS={
  street:{n:'Street',specs:[{sn:'Street map',t:'xyz',u:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png',mz:19,a:'© OpenStreetMap contributors © CARTO'}],
   note:'<b>Street</b> · OpenStreetMap + OpenSeaMap buoys & lights'},
- enc:{n:'Sea chart',specs:[OCEAN_BASE],
-  note:'<b>Sea chart</b> · worldwide depth shading without place names'},
+ enc:{n:'ENC chart',specs:[OCEAN_BASE,OCEAN_REF,ENC_US,ENC_CA],
+  note:'<b>ENC chart</b> · worldwide depth chart · official S-52 ENC in US &amp; Canadian waters (zoom 9+) · your own chart file (.mbtiles) can be added'},
  offline:{n:'Offline',specs:[],note:'<b>Plain chart</b> · coastline and depth tint drawn by the app (Natural Earth 1:50m) – works with no internet'}
 };
 const SEAMARKS={sn:'Seamarks',t:'xyz',u:'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',mz:18,a:'Seamarks © OpenSeaMap'};
@@ -3049,12 +3049,12 @@ let CSTAT=[],statT=null;
 const ENC_BOX=[[17,72,-180,-50],[18,23.5,-161,-154],[12.5,21,144,146.5],[-15,-13.5,-171.5,-168],[17,19,-68,-64]];
 function mapCenter(){try{if(M===LeafletMap){const c=M.map.getCenter();return[c.lat,c.lng]}const c=M.map.getCenter();return[c.lat(),c.lng()]}catch(e){return null}}
 function encOut(){if($('chartSel').value!=='enc')return false;const c=mapCenter();if(!c)return false;const lo=norm(c[1]);return !ENC_BOX.some(b=>c[0]>=b[0]&&c[0]<=b[1]&&lo>=b[2]&&lo<=b[3])}
-function statUpd(){clearTimeout(statT);statT=setTimeout(()=>{const el=$('chartStat');if(!el)return;el.innerHTML='Planning aid only – not for navigation.';return;const mode=$('chartSel').value;
+function statUpd(){clearTimeout(statT);statT=setTimeout(()=>{const el=$('chartStat');if(!el)return;const mode=$('chartSel').value;if(mode!=='enc'){el.innerHTML='Planning aid only – not for navigation.';return}
  const L=CSTAT.filter(Boolean);const bad=L.filter(x=>x.err&&!x.ok&&!x.opt);const base=CSTAT[0],dead=base&&base.err>=4&&!base.ok;const okN=L.reduce((s,x)=>s+(x.ok||0),0);
  const st=bad.length?`<span class="bad">${bad.map(x=>esc(x.name)).join(', ')} not loading</span>`:okN?'✓ chart loaded':'loading chart…';
  el.innerHTML=`${(CHARTS[mode]||CHARTS.enc).note}${mode==='enc'&&MBT?` <b>Chart file:</b> ${esc(MBT.name)}.`:''}${encOut()?' (outside free ENC cover here)':''} · ${st}${dead&&mode!=='street'?` <button onclick="setChart('street')">Use street map</button>`:''}<br>Planning aid only – not for navigation.`},250)}
 function applyChart(){CSTAT=[];setTimeout(statUpd,300);let mode=$('chartSel').value;if(!CHARTS[mode])mode='enc';try{if(M&&M.ob)M.ob.redraw()}catch(e){}$('chartSel').value=mode;
- document.querySelectorAll('#chartSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===mode));store('chart',mode);if(!M||!M.map)return;
+ document.querySelectorAll('#hSel .ch button').forEach(b=>b.classList.toggle('on',b.dataset.c===mode));store('chart',mode);if(!M||!M.map)return;
  const specs=[...CHARTS[mode].specs];if(mode==='enc'&&MBT)specs.push({sn:'Chart file',t:'mbt'});
  if($('lySea')&&$('lySea').checked)specs.push(SEAMARKS);
  try{M.setChart(specs,mode==='street'?'osm':mode)}catch(e){console.error(e)}}
@@ -3062,8 +3062,7 @@ function setChart(c){if(c!=='enc')c='offline';$('chartSel').value=c;try{$('hChar
 function setScheme(s){if(s!=='night')s=s==='dusk'?'night':'day';document.querySelectorAll('#schemeSeg button,#hSel .dn button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));try{$('hScheme').value=s}catch(e){}
  if(M&&M.scheme)M.scheme(s);if(s==='day')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','dark');store('scheme',s)}
 function setupCharts(){const sel=$('chartSel');store('chart','offline');const c0='offline';sel.value='offline';sel.onchange=applyChart;
- document.querySelectorAll('#chartSeg button').forEach(b=>b.onclick=()=>setChart(b.dataset.c));
- document.querySelectorAll('#chartSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===sel.value));
+  document.querySelectorAll('#hSel .ch button').forEach(b=>b.classList.toggle('on',b.dataset.c===sel.value));
  document.querySelectorAll('#schemeSeg button').forEach(b=>b.onclick=()=>setScheme(b.dataset.s));
  $('mbtFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>700e6){toast('File is too large for the browser (over 700 MB). Split it by area.');return}
@@ -6307,7 +6306,7 @@ function setRender0(){const el=$('setBody');if(!el||!$('setSheet').classList.con
   +sub('V','nx','Garbage – Annex V','Med, Baltic, Black, Red Sea, Gulfs, North Sea, Wider Caribbean, Antarctic',mx('gar'),"manxSet('gar',this.checked)");
  const so=c=>LAYON.ssa&&SSAF[c]===true;
  const othDet=sub('PSSA','na','PSSA','Particularly sensitive sea areas and their measures',so('pssa'),"ssaSet(['pssa'],this.checked)")+sub('POLAR','co','Polar waters','Polar Code limits',so('polar'),"ssaSet(['polar'],this.checked)")+sub('SPEED','nx','Speed restriction areas','Seasonal / whale speed zones',so('speed'),"ssaSet(['speed'],this.checked)");
- el.innerHTML=`<div class="ssec">CHART &amp; DISPLAY</div>${seg([['enc','Sea chart'],['offline','Plain chart']],ch,"setChart('%');setRender()")}${seg([['day','Day'],['dusk','Dusk'],['night','Night']],sc,"setScheme('%');$('hScheme').value='%';setRender()")}
+ el.innerHTML=`<div class="ssec">CHART &amp; DISPLAY</div>${seg([['day','Day'],['dusk','Dusk'],['night','Night']],sc,"setScheme('%');$('hScheme').value='%';setRender()")}
  <div class="ssec">TOOLS</div><div class="stools"><button onclick="setClose();mapHome()">Zoom to whole route</button><button onclick="setClose();fixOpen()">Position fix</button></div>
  <div class="ssec">SHOW ON CHART · tap a row for details</div>
  ${mfRow('nw','NAVAREA warnings',(nsc==='all'?'All NAVAREAs · ':'Along route · ')+'warnings '+(f==='off'?'off':f==='all'||nsc==='all'?'all':'within '+f+' nm'),mfCb(f!=='off',"nwSet('nwf',this.checked?'50':'off')"),nwDet)}
@@ -6324,7 +6323,7 @@ function setRender0(){const el=$('setBody');if(!el||!$('setSheet').classList.con
  ${mfRow('sat','Inmarsat-C coverage','Satellite ocean regions',mfCb(!!LAYON.sat,"mfSetChk('lySat',this.checked)"),'Approximate footprints of the Inmarsat-C satellites for SafetyNET / EGC reception.')}
  ${mfRow('tss','Traffic separation schemes &amp; ATBA','TSS and areas to be avoided',mfCb(LAYON.tss!==false,"LAYON.tss=this.checked;store('layon',LAYON);mfVis()"),'Approximate – follow the charted scheme. Routes always keep out of ATBAs.')}
  ${mfRow('zt','Time zones','Zone time boundaries',mfCb(!!LAYON.zt,"setLayer('zt',this.checked)"),'Nautical zone time (ZT) boundaries every 15°.')}
- ${mfRow('sea','Seamarks','Buoys and lights (OpenSeaMap)',mfCb(mfChk('lySea'),"mfSetChk('lySea',this.checked)"),'Shown on the Sea chart when online.')}
+ ${mfRow('sea','Seamarks','Buoys and lights (OpenSeaMap)',mfCb(mfChk('lySea'),"mfSetChk('lySea',this.checked)"),'Shown on the chart when online.')}
  ${mfRow('xtd','XTD corridor','Cross-track limits along the route',mfCb(mfChk('lyXtd'),"mfSetChk('lyXtd',this.checked)"),'Change the XTD per leg in the Waypoints tab.')}
  ${mfRow('off','Offline charts','Save charts for use without internet','','<div id="offHost"></div>')}`;
  const oh=$('offHost'),ob=$('offBox');if(oh&&ob)oh.appendChild(ob)}
