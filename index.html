@@ -1716,7 +1716,6 @@ details.stree[data-leaf]>summary::before,details.stree[data-leaf]>summary::marke
 body.mf #hSel select{display:none!important}
 #hSel .dn{display:flex;gap:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px}
 #hSel .dn button{width:38px;height:32px;border:0;border-radius:999px;background:transparent;color:#9fb0c8;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:background .15s,color .15s}
-#hSel .dn.ch{margin-right:6px}#hSel .dn.ch button{width:auto;min-width:44px;padding:0 9px;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.2px}#hSel .dn.ch button.on{background:#3b8cff;color:#04121f}
 #hSel .dn button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #hSel .dn button[data-s=night] svg path:first-child{fill:currentColor;fill-opacity:.18}#hSel .dn button svg .st{fill:currentColor;stroke:none}
 #hSel .dn button.on[data-s=day]{background:#3b8cff;color:#04121f}#hSel .dn button.on[data-s=night]{background:#7a1f1f;color:#ffb3b3}
@@ -2052,7 +2051,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 <div class="banner" id="banner"></div>
 <div class="lkbar" id="lkPP" style="display:none"><span><b>Trial ended – view only.</b> Your plans are safe. Unlock to plan and edit again.</span><button onclick="payOpen()">Unlock ₱200</button></div>
 <div class="card map"><div class="mapwrap flush"><div id="map"></div>
- <div class="mapctl"><select id="chartSel" style="display:none"><option value="enc">ENC chart</option><option value="offline">Offline</option></select>
+ <div class="mapctl"><select id="chartSel" style="display:none"><option value="offline">Offline</option></select>
   <div class="seg sm" id="schemeSeg" aria-label="Colour scheme"><button data-s="day" class="on">Day</button><button data-s="dusk">Dusk</button><button data-s="night">Night</button></div></div>
  <div class="mtools"><button onclick="mapZoom(1)" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button onclick="mapZoom(-1)" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button onclick="mapHome()" title="Whole route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/></svg></button><button id="gpsBtn" onclick="gpsCentre()" title="My position (GPS)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button><button id="fixBtn" onclick="fixOpen()" title="Position fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/></svg></button><button id="monBtn" onclick="toggleMonitor()" title="Own ship / monitoring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l4.5 15L12 15.5l-4.5 3z"/></svg></button><button id="maxBtn" onclick="toggleMax()" title="Full screen chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5l-6 6M4.5 19.5l6-6"/></svg></button><button id="editBtn" onclick="toggleEdit()" title="Edit route waypoints"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5l3 3L8.5 18.5l-4 1 1-4z"/><path d="M13.5 7.5l3 3"/></svg></button><button id="folBtn" onclick="MON.follow=!MON.follow;this.classList.toggle('on',MON.follow)" title="Follow own ship" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5l2.6 8.5L12 14.3 9.4 16z"/></svg></button></div>
  <div class="drawmenu" id="drawMenu"><div style="font-size:11px;font-weight:800;color:var(--mut);padding:2px 4px">U – USER CHART</div><button onclick="startDraw('nogo')">⛔ No-go area</button><button onclick="startDraw('dng')">⚠ Danger point</button><button onclick="startDraw('note')">📝 Note</button><button onclick="toggleUsrList()">☰ My marks</button></div>
@@ -2069,7 +2068,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 
  </div>
  <div class="gpstag" id="gpsTag"></div>
- <div class="msel" id="hSel"><select id="hChart" aria-label="Chart" hidden><option value="offline">Plain chart</option><option value="enc">Chart file</option></select><select id="hScheme" aria-label="Display" hidden><option value="day">Day</option><option value="night">Night</option></select><div class="dn ch" role="group" aria-label="Chart type"><button type="button" data-c="offline" onclick="setChart('offline')" title="Plain chart (offline)" aria-label="Plain chart">Plain</button><button type="button" data-c="enc" onclick="setChart('enc')" title="ENC chart (needs internet)" aria-label="ENC chart">ENC</button></div><div class="dn" role="group" aria-label="Day or night display"><button type="button" data-s="day" onclick="setScheme('day')" title="Day display" aria-label="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button><button type="button" data-s="night" onclick="setScheme('night')" title="Night display (dark, red-tinted for the bridge)" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="st"/></svg></button></div></div></div>
+ <div class="msel" id="hSel"><select id="hChart" aria-label="Chart" hidden><option value="offline">Plain chart</option></select><select id="hScheme" aria-label="Display" hidden><option value="day">Day</option><option value="night">Night</option></select><div class="dn" role="group" aria-label="Day or night display"><button type="button" data-s="day" onclick="setScheme('day')" title="Day display" aria-label="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button><button type="button" data-s="night" onclick="setScheme('night')" title="Night display (dark, red-tinted for the bridge)" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="st"/></svg></button></div></div></div>
   <div class="mkey"><span class="mapfoot" id="chartStat"></span></div>
 </div>
 <div class="wscrim" id="wScrim" onclick="toggleWPanel(false)"></div>
@@ -2512,7 +2511,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 <script>
 try{if(!localStorage.getItem('pp2_mf2')){const g=k=>{try{return JSON.parse(localStorage.getItem('pp2_'+k)||'null')}catch(e){return null}},s=(k,v)=>localStorage.setItem('pp2_'+k,JSON.stringify(v));
  const L=g('layon')||{};['sat','nx','na','zt','ssa','hra','vts','wx'].forEach(k=>L[k]=false);L.usr=false;L.tss=false;s('layon',L);
- s('lychk',{lyEca:false,lyPilot:true,lySea:false,lyNavtex:false,lyXtd:false});s('wgroups',[]);s('nwf','off');s('chart',g('chart')==='enc'?'enc':'offline');s('mf2',true)}}catch(e){}
+ s('lychk',{lyEca:false,lyPilot:true,lySea:false,lyNavtex:false,lyXtd:false});s('wgroups',[]);s('nwf','off');s('chart','offline');s('mf2',true)}}catch(e){}
 /* @preserve
  * Leaflet 1.3.1+Detached: ba6f97fff8647e724e4dfe66d2ed7da11f908989.ba6f97f, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2017 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -3023,18 +3022,9 @@ const GoogleMap={
 /* ================= Charts ================= */
 const CH_GEBCO={sn:'Bathymetry',t:'wms',u:'https://wms.gebco.net/mapserv?',l:'GEBCO_LATEST',a:'Bathymetry: GEBCO Compilation Group (2026) GEBCO 2026 Grid'};
 const CH_GEBCO_FLAT={sn:'Bathymetry',t:'wms',u:'https://wms.gebco.net/mapserv?',l:'GEBCO_LATEST_2',a:'Bathymetry: GEBCO Compilation Group (2026) GEBCO 2026 Grid'};
-const OCEAN_BASE={sn:'Ocean base',t:'xyz',u:'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',mz:16,a:'Esri, Garmin, GEBCO, NOAA NGDC'};
-const OCEAN_REF={sn:'Sea names',t:'xyz',u:'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}',mz:16};
-const ENC_DP='{"ECDISParameters":{"version":"10.9","DynamicParameters":{"Parameter":[{"name":"DisplayFrames","value":1},{"name":"DisplayFrameText","value":1}]}}}';
-const ENC_US={sn:'ENC US',t:'wms',u:'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/ENCOnline/MapServer/exts/MaritimeChartService/WMSServer?',l:'1,2,3,4,5,6,7',a:'ENC: NOAA Office of Coast Survey',opt:1};
-const ENC_CA={sn:'ENC Canada',t:'wms',u:'https://egisp.dfo-mpo.gc.ca/arcgis/rest/services/chs/ENC_MaritimeChartService/MapServer/exts/MaritimeChartService/WMSServer?',l:'1,2,3,4,5,6,7',a:'ENC: Canadian Hydrographic Service (OGL-Canada)',opt:1};
-const CH_NO={sn:'Norway sea chart',t:'xyz',u:'https://cache.kartverket.no/v1/wmts/1.0.0/sjokartraster/default/webmercator/{z}/{y}/{x}.png',mz:17,a:'Sea chart: © Kartverket (CC BY 4.0) – not for navigation',bx:[[57.5,71.5,3,31.5],[73.5,81,9,35]]};
-const CH_FI={sn:'Finland sea chart',t:'xyz',u:'https://julkinen.traficom.fi/rasteripalvelu/wmts/rest/Traficom:Merikarttasarjat%20public/default/WGS84_Pseudo-Mercator/WGS84_Pseudo-Mercator:{z}/{y}/{x}?format=image/png',mz:15,a:'Nautical charts: Finnish Transport and Communications Agency Traficom (CC BY 4.0) – not for navigation',bx:[[59.5,70.2,19,31.7]]};
 const CHARTS={
  street:{n:'Street',specs:[{sn:'Street map',t:'xyz',u:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png',mz:19,a:'© OpenStreetMap contributors © CARTO'}],
   note:'<b>Street</b> · OpenStreetMap + OpenSeaMap buoys & lights'},
- enc:{n:'ENC chart',specs:[OCEAN_BASE,OCEAN_REF,ENC_US,ENC_CA,CH_NO,CH_FI],
-  note:'<b>ENC chart</b> · worldwide depth chart · large-scale official charts: US &amp; Canada (ENC), Norway and Finland (raster) · your own chart file (.mbtiles) can be added'},
  offline:{n:'Offline',specs:[],note:'<b>Plain chart</b> · coastline and depth tint drawn by the app (Natural Earth 1:50m) – works with no internet'}
 };
 const SEAMARKS={sn:'Seamarks',t:'xyz',u:'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',mz:18,a:'Seamarks © OpenSeaMap'};
@@ -3042,31 +3032,26 @@ let MBT=null;
 function mbtUrl(z,x,y){if(!MBT)return null;const n=1<<z;x=((x%n)+n)%n;const key=z+'/'+x+'/'+y;if(MBT.cache.has(key))return MBT.cache.get(key);
  let u=null;try{const st=MBT.q;st.bind([z,x,n-1-y]);if(st.step()){const d=st.get()[0];u=URL.createObjectURL(new Blob([d],{type:MBT.mime}))}st.reset()}catch(e){}
  MBT.cache.set(key,u);return u}
-function bxHit(B,x,y,z){const n=1<<z,lo0=x/n*360-180,lo1=(x+1)/n*360-180,la=k=>Math.atan(Math.sinh(Math.PI*(1-2*k/n)))*180/Math.PI,laN=la(y),laS=la(y+1);return B.some(b=>laS<=b[1]&&laN>=b[0]&&lo1>=b[2]&&lo0<=b[3])}
 function tileUrl(s,x,y,z){const n=1<<z;if(y<0||y>=n)return null;x=((x%n)+n)%n;
- if(s.bx&&!bxHit(s.bx,x,y,z))return null;
  if(s.t==='xyz')return s.u.replace('{s}','abc'[(x+y)%3]).replace('{z}',z).replace('{x}',x).replace('{y}',y);
  if(s.t==='mbt')return mbtUrl(z,x,y);
  const R=20037508.342789244,sz=2*R/n,x0=-R+x*sz,y1=R-y*sz;
  return s.u+(s.u.endsWith('?')?'':'&')+`SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=${encodeURIComponent(s.l)}&STYLES=&CRS=EPSG:3857&BBOX=${x0},${y1-sz},${x0+sz},${y1}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE`+(s.dp?'&display_params='+encodeURIComponent(s.dp):'')}
 let CSTAT=[],statT=null;
-const ENC_BOX=[[17,72,-180,-50],[18,23.5,-161,-154],[12.5,21,144,146.5],[-15,-13.5,-171.5,-168],[17,19,-68,-64]];
 function mapCenter(){try{if(M===LeafletMap){const c=M.map.getCenter();return[c.lat,c.lng]}const c=M.map.getCenter();return[c.lat(),c.lng()]}catch(e){return null}}
-function encOut(){if($('chartSel').value!=='enc')return false;const c=mapCenter();if(!c)return false;const lo=norm(c[1]);return !ENC_BOX.some(b=>c[0]>=b[0]&&c[0]<=b[1]&&lo>=b[2]&&lo<=b[3])}
-function statUpd(){clearTimeout(statT);statT=setTimeout(()=>{const el=$('chartStat');if(!el)return;const mode=$('chartSel').value;if(mode!=='enc'){el.innerHTML='Planning aid only – not for navigation.';return}
+function statUpd(){clearTimeout(statT);statT=setTimeout(()=>{const el=$('chartStat');if(!el)return;const mode=$('chartSel').value;if(mode==='offline'&&!MBT){el.innerHTML='Planning aid only – not for navigation.';return}
  const L=CSTAT.filter(Boolean);const bad=L.filter(x=>x.err&&!x.ok&&!x.opt);const base=CSTAT[0],dead=base&&base.err>=4&&!base.ok;const okN=L.reduce((s,x)=>s+(x.ok||0),0);
  const st=bad.length?`<span class="bad">${bad.map(x=>esc(x.name)).join(', ')} not loading</span>`:okN?'✓ chart loaded':'loading chart…';
- el.innerHTML=`${(CHARTS[mode]||CHARTS.enc).note}${mode==='enc'&&MBT?` <b>Chart file:</b> ${esc(MBT.name)}.`:''}${encOut()?' (outside free ENC cover here)':''} · ${st}${dead&&mode!=='street'?` <button onclick="setChart('street')">Use street map</button>`:''}<br>Planning aid only – not for navigation.`},250)}
-function applyChart(){CSTAT=[];setTimeout(statUpd,300);let mode=$('chartSel').value;if(!CHARTS[mode])mode='enc';try{if(M&&M.ob)M.ob.redraw()}catch(e){}$('chartSel').value=mode;
- document.querySelectorAll('#hSel .ch button').forEach(b=>b.classList.toggle('on',b.dataset.c===mode));store('chart',mode);if(!M||!M.map)return;
- const specs=[...CHARTS[mode].specs];if(mode==='enc'&&MBT)specs.push({sn:'Chart file',t:'mbt'});
+ el.innerHTML=`${(CHARTS[mode]||CHARTS.offline).note}${MBT?` <b>Chart file:</b> ${esc(MBT.name)}.`:''} · ${st}${dead&&mode!=='street'?` <button onclick="setChart('street')">Use street map</button>`:''}<br>Planning aid only – not for navigation.`},250)}
+function applyChart(){CSTAT=[];setTimeout(statUpd,300);let mode=$('chartSel').value;if(!CHARTS[mode])mode='offline';try{if(M&&M.ob)M.ob.redraw()}catch(e){}$('chartSel').value=mode;
+ store('chart',mode);if(!M||!M.map)return;
+ const specs=[...CHARTS[mode].specs];if(MBT)specs.push({sn:'Chart file',t:'mbt'});
  if($('lySea')&&$('lySea').checked)specs.push(SEAMARKS);
  try{M.setChart(specs,mode==='street'?'osm':mode)}catch(e){console.error(e)}}
-function setChart(c){if(c!=='enc')c='offline';$('chartSel').value=c;try{$('hChart').value=c}catch(e){}applyChart()}
+function setChart(c){if(c!=='street')c='offline';$('chartSel').value=c;try{$('hChart').value=c}catch(e){}applyChart()}
 function setScheme(s){if(s!=='night')s=s==='dusk'?'night':'day';document.querySelectorAll('#schemeSeg button,#hSel .dn button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));try{$('hScheme').value=s}catch(e){}
  if(M&&M.scheme)M.scheme(s);if(s==='day')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','dark');store('scheme',s)}
 function setupCharts(){const sel=$('chartSel');store('chart','offline');const c0='offline';sel.value='offline';sel.onchange=applyChart;
-  document.querySelectorAll('#hSel .ch button').forEach(b=>b.classList.toggle('on',b.dataset.c===sel.value));
  document.querySelectorAll('#schemeSeg button').forEach(b=>b.onclick=()=>setScheme(b.dataset.s));
  $('mbtFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>700e6){toast('File is too large for the browser (over 700 MB). Split it by area.');return}
@@ -3081,7 +3066,7 @@ function setupCharts(){const sel=$('chartSel');store('chart','offline');const c0
    if(MBT){MBT.cache.forEach(u=>u&&URL.revokeObjectURL(u));try{MBT.db.close()}catch(e){}}
    MBT={db,q:db.prepare('SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?'),cache:new Map(),minz:+(md.minzoom??zr[0]),maxz:+(md.maxzoom??zr[1]),
     name:md.name||f.name,mime:fmt==='jpg'||fmt==='jpeg'?'image/jpeg':fmt==='webp'?'image/webp':'image/png'};
-   $('mbtInfo').textContent=`${MBT.name} · zoom ${MBT.minz}–${MBT.maxz} – shown in ENC view`;$('chartSel').value='enc';applyChart();
+   $('mbtInfo').textContent=`${MBT.name} · zoom ${MBT.minz}–${MBT.maxz} – shown on the chart`;applyChart();
    if(md.bounds){const b=md.bounds.split(',').map(Number);if(b.length===4)M.fit([[b[1],b[0]],[b[3],b[2]]])}
    toast('Chart file loaded')}catch(err){$('mbtInfo').textContent='Could not read chart file: '+err.message}};
  setScheme(load('scheme','day'))}
@@ -3557,7 +3542,7 @@ function tilesForRoute(zmax){const w=state.wps;if(!w)return[];const set=new Set(
  return[...set]}
 let OFFJOB=null;
 function tileCenter(t){const [z,x,y]=t.split('/').map(Number),n=1<<z;const lo=(x+0.5)/n*360-180,la=Math.atan(Math.sinh(Math.PI*(1-2*(y+0.5)/n)))*deg;return[la,lo]}
-function tileWanted(s,t){if(!s.opt)return true;const c=tileCenter(t),z=+t.split('/')[0];if(z<9)return false;return ENC_BOX.some(b=>c[0]>=b[0]-1&&c[0]<=b[1]+1&&c[1]>=b[2]-1&&c[1]<=b[3]+1)}
+function tileWanted(s,t){return true}
 function offSpecs(){const mode=$('chartSel').value;const sp=[...CHARTS[mode].specs];if($('lySea')&&$('lySea').checked)sp.push(SEAMARKS);return sp}
 async function offDownload(){if(OFFJOB){OFFJOB.stop=true;return}if(!state.wps){toast('Plan a route first');return}const db=await tdbOpen();if(!db){toast('Offline storage is not available in this browser');return}
  const zmax=+$('offZ').value,T=tilesForRoute(zmax),SP=offSpecs();const todo=[];SP.forEach(s=>T.forEach(t=>{if(!tileWanted(s,t))return;const k=layerKey(s)+'/'+t;if(!TDB.keys.has(k))todo.push([s,t,k])}));
