@@ -91,7 +91,7 @@ import { createHash } from 'node:crypto';
 const POS = /(\d{1,2})[-°](\d{1,2}(?:\.\d+)?)(?:[-'′](\d{1,2}(?:\.\d+)?))?['′"″]*\s*([NS])[\s,，、.\/]*(\d{1,3})[-°](\d{1,2}(?:\.\d+)?)(?:[-'′](\d{1,2}(?:\.\d+)?))?['′"″]*\s*([EW])/g;
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 mkdirSync('navwarn', { recursive: true });
-const index = { fetched: res.fetched, source: res.source, areas: [] }; const keep = new Set(['index.json']);
+const index = { fetched: res.fetched, source: res.source, areas: [] }; const keep = new Set(['index.json', 'tc.json', 'tp.json']);
 const seen = new Set();
 for (const [area, info] of Object.entries(res.areas)) {
   if (!info.ok) { index.areas.push({ a: area, ok: false }); continue; }
