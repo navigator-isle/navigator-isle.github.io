@@ -1967,6 +1967,11 @@ html body.mf #shipDr{background:var(--nb-fld)!important;color:var(--nb-ink)!impo
 .nxl i{font-style:normal;font-size:10.5px;margin-left:4px;padding:0 4px;border-radius:3px;color:#fff}.nxl i.n5{background:#d6455d}.nxl i.n4{background:#2f74f0}
 .satl{background:#0b0c11cc;border:2px solid var(--c);color:#e9ecf2;border-radius:4px;padding:2px 6px;font:600 11px system-ui,sans-serif;white-space:nowrap;transform:translate(-50%,-50%)}
 .curl{background:#0b0c11cc;border:1px solid var(--c);color:var(--c);border-radius:4px;padding:1px 5px;font:600 11px system-ui,sans-serif;white-space:nowrap;transform:translate(-50%,-140%)}
+.crn{font:700 10px system-ui;color:#0b3f85;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;transform:translate(-50%,-50%);display:inline-block;white-space:nowrap}
+.cmn{font:italic 700 10.5px system-ui;white-space:nowrap;display:inline-block;transform:translate(-50%,-175%);text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.cmnw{color:#9d1c19}.cmnc{color:#0c448f}
+.clg{position:absolute;left:10px;bottom:96px;z-index:900;pointer-events:none;background:#fffffff2;color:#14243a;border-radius:10px;padding:8px 10px;font:600 11px system-ui;box-shadow:0 2px 10px #0004;line-height:17px}.clg b{display:block;letter-spacing:.6px}.clg u{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin:0 6px 0 0}.clg i{font-style:normal;color:#0b3f85;font-weight:800;margin-right:6px}.clg small{display:block;font-weight:500;font-size:9.5px;color:#5a6a82}
+.sv{position:fixed;inset:0;background:#0007;z-index:99999;display:flex;align-items:flex-end;justify-content:center}.sv>div{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:#131b2b;color:#eef3fa;border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));font:14px system-ui;box-sizing:border-box}
+.sv h4{margin:0 0 2px;font-size:16px}.sv small{color:#9fb0c8;word-break:break-all}.sv button{display:block;width:100%;text-align:left;margin-top:10px;border:0;border-radius:12px;padding:13px 14px;font:700 15px system-ui;background:#222d44;color:#fff}.sv button.p{background:#4ca8e0;color:#06142b}.sv button small{display:block;font-weight:500;margin-top:2px}.sv button.p small{color:#06142b}@media print{.sv,.clg{display:none!important}}
 .mfmon{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.mfmon select{width:120px;height:34px}
 .tapi{max-height:380px;overflow:auto;min-width:200px}.tapx{padding:6px 0}.tapx+.tapx{border-top:1px solid #d5dde7}
 .zcd{margin-top:6px}.zcd summary{cursor:pointer;color:var(--nb-acc,#3b8cff);font-size:12px;font-weight:600}
@@ -2762,28 +2767,66 @@ let layersCur=[],layersMaj=[];
 function curRouteStats(){const w=state.wps;if(!w||!CURD)return null;const m=curMonth();let n=0,sum=0,fav=0,foul=0,mx=0,mxp=null;
  for(let i=1;i<w.length;i++){const c=w[i].c!=null?w[i].c:null;if(c==null)continue;for(const q of legSamples(w[i-1].p,w[i].p,20)){const v=curAt(m,q[0],q[1]);if(!v)continue;const comp=v[0]*Math.cos((v[1]-c)*rad);sum+=comp;n++;if(comp>0.1)fav++;else if(comp<-0.1)foul++;if(v[0]>mx){mx=v[0];mxp=q}}}
  return n?{avg:sum/n,fav:Math.round(100*fav/n),foul:Math.round(100*foul/n),mx,mxp}:null}
-function curArrow(arr,p,sp,dir){const L=Math.min(120,30+sp*45);const q=destPt(p,dir,L*(sp>0?1:0)/2+8),o=destPt(p,dir+180,L/2-8);const h1=destPt(q,dir+150,Math.max(10,L*.28)),h2=destPt(q,dir-150,Math.max(10,L*.28));
- const fix=(a)=>{let lo=a[1];while(lo-p[1]>180)lo-=360;while(lo-p[1]<-180)lo+=360;return [a[0],lo]};const col=sp>=1.5?'#7fb0ff':sp>=0.8?'#4f97ff':'#2f74f0';
- arr.push(M.line([fix(o),fix(q)],{color:col,weight:sp>=1?2.6:1.8}));arr.push(M.line([fix(h1),fix(q),fix(h2)],{color:col,weight:sp>=1?2.6:1.8}))}
-function drawCurrents(){if(!M)return;layersCur.forEach(x=>M.hide(x));layersCur=[];layersMaj.forEach(x=>M.hide(x));layersMaj=[];
- const hasR=!!(state.wps&&state.wps.length>1);
- if(load('curon',false)){if(!CURD){curInit().then(d=>{if(d)drawCurrents()});}else{const m=curMonth(),route=hasR&&load('cursc','route')==='route';const {nlat,nlon,lat0,dlat,lon0,dlon}=CURM;
-  if(route){const seen=new Set();const w=state.wps;for(let i=1;i<w.length;i++)for(const q of legSamples(w[i-1].p,w[i].p,30)){const ii=Math.round((q[0]-lat0)/dlat),jj=Math.round(((((q[1]-lon0)%360)+360)%360)/dlon)%nlon;for(const [di,dj] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const k=(ii+di)+':'+((jj+dj+nlon)%nlon);if(seen.has(k))continue;seen.add(k);const la=lat0+(ii+di)*dlat,lo=lon0+((jj+dj+nlon)%nlon)*dlon;const v=curAt(m,la,lo);if(v&&v[0]>=0.3&&maskFree(la,((lo+540)%360)-180))curArrow(layersCur,[la,((lo+540)%360)-180],v[0],v[1])}}}
-  else{const b=M.map.getBounds(),st=M.map.getZoom()<3?2:1;for(let i=0;i<nlat;i+=st){const la=lat0+i*dlat;if(la<b.getSouth()-2||la>b.getNorth()+2)continue;for(let j=0;j<nlon;j+=st){let lo=((lon0+j*dlon+540)%360)-180;const c=b.getCenter().lng;while(lo-c>180)lo-=360;while(lo-c<-180)lo+=360;if(lo<b.getWest()-2||lo>b.getEast()+2)continue;const v=curAt(m,la,lo);if(v&&v[0]>=0.4&&maskFree(la,((lo+540)%360)-180))curArrow(layersCur,[la,lo],v[0],v[1])}}}}}
- if(load('majon',false)){const route=hasR&&load('majsc','route')==='route';MAJCUR.forEach(([n,k,sp,line])=>{if(route&&!majNear(line))return;const col=k==='w'?'#ff8a8a':'#7fb6ff';
-  const pl=M.line(line,{color:col,weight:3});pl._info=`<b>${esc(n)}</b><br>${k==='w'?'Warm':'Cold'} current · typical ${sp}<br><small>Mean position – it shifts with season and eddies.</small>`;layersMaj.push(pl);
-  for(let i=1;i<line.length;i+=2){const a=line[i-1],b=line[i],d=(Math.atan2((b[1]-a[1])*Math.cos(b[0]*rad),b[0]-a[0])*deg+360)%360;const h1=destPt(b,d+150,45),h2=destPt(b,d-150,45);layersMaj.push(M.line([h1,b,h2],{color:col,weight:3}))}
-  layersMaj.push(divLabel(line[Math.floor(line.length/2)],n.replace(/ \(.*\)/,''),'curl" style="--c:'+col))})}}
+/* Routeing-chart style arrows (direction, steadiness, mean rate) and major current arrows, on every chart type. */
+const rateTxt=v=>{const q=Math.max(1,Math.round(v*4)),w=Math.floor(q/4);return(w||'')+['','¼','½','¾'][q%4]};
+const curSteady=(la,lo)=>{let x=0,y=0,n=0;for(let m=0;m<12;m++){const v=curAt(m,la,lo);if(!v)continue;x+=Math.cos(v[1]*rad);y+=Math.sin(v[1]*rad);n++}return n?Math.hypot(x,y)/n*100:0};
+let CURG=null,curPaneR=null,curTmr=0,curLg=null;
+function curLater(){clearTimeout(curTmr);curTmr=setTimeout(()=>{try{if(load('curon',false)||load('majon',false))drawCurrents()}catch(e){console.warn(e)}},150)}
+function curCtx(){const g=M!==LeafletMap,z=M.map.getZoom()||3,crs=L.CRS.EPSG3857;
+ const pt=(a,o)=>crs.latLngToPoint(L.latLng(a,o),z),ll=p=>{const q=crs.pointToLatLng(p,z);return[q.lat,q.lng]};
+ let S,N,W,E,c;const b=M.map.getBounds();if(!b)return null;
+ if(g){const ne=b.getNorthEast(),sw=b.getSouthWest();N=ne.lat();S=sw.lat();W=sw.lng();E=ne.lng();if(E<=W)E+=360;c=(W+E)/2}else{N=b.getNorth();S=b.getSouth();W=b.getWest();E=b.getEast();c=M.map.getCenter().lng}
+ if(!g){if(!curPaneR){const p=M.map.createPane('curPane');p.style.zIndex=420;curPaneR=L.svg({pane:'curPane',padding:.6})}if(!CURG)CURG=L.layerGroup().addTo(M.map)}
+ const path=a=>a.map(p=>{const q=ll(p);return{lat:q[0],lng:q[1]}}),put=o=>{o.setMap(M.map);layersCur.push(o)},base={pane:'curPane',renderer:curPaneR,interactive:false};
+ const tc={crn:'#0b3f85',cmnw:'#9d1c19',cmnc:'#0c448f'};
+ return{g,z,pt,ll,S,N,W,E,c,
+  poly(pts,o){if(g)put(new google.maps.Polygon({paths:path(pts),strokeColor:o.color||o.fillColor,strokeWeight:o.weight||0,fillColor:o.fillColor,fillOpacity:o.fillOpacity,clickable:false,zIndex:5}));else L.polygon(pts.map(ll),Object.assign({},base,o)).addTo(CURG)},
+  line(pts,o){if(!g){L.polyline(pts.map(ll),Object.assign({},base,o)).addTo(CURG);return}
+   const d={path:path(pts),strokeColor:o.color,strokeWeight:o.weight,strokeOpacity:1,clickable:false,zIndex:5};
+   if(o.dashArray){d.strokeOpacity=0;d.icons=[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeWeight:o.weight,scale:2},offset:'0',repeat:'7px'}]}put(new google.maps.Polyline(d))},
+  text(p,str,cls){if(g)put(new google.maps.Marker({position:path([p])[0],clickable:false,icon:{path:'M0 0',strokeOpacity:0},label:{text:str,color:tc[cls.split(' ').pop()]||'#0b3f85',fontSize:'11px',fontWeight:'700'}}));
+   else L.marker(ll(p),{interactive:false,icon:L.divIcon({className:'',iconSize:null,html:`<span class="${cls}">${esc(str)}</span>`})}).addTo(CURG)}}}
+function curRouteing(X,m,route){const {nlat,nlon,lat0,dlat,lon0,dlon}=CURM,z=X.z;const cell=X.pt(0,2).x-X.pt(0,0).x,st=Math.max(1,Math.ceil(36/cell));
+ const wrap=lo=>{let x=((lo+540)%360)-180;while(x-X.c>180)x-=360;while(x-X.c<-180)x+=360;return x},mx=(X.E-X.W)*.15,my=(X.N-X.S)*.15;
+ let near=null;if(route){near=new Set();const w=state.wps;for(let i=1;i<w.length;i++)for(const q of legSamples(w[i-1].p,w[i].p,30)){const ii=Math.round((q[0]-lat0)/dlat),jj=Math.round(((((q[1]-lon0)%360)+360)%360)/dlon)%nlon;for(let di=-st;di<=st;di++)for(let dj=-st;dj<=st;dj++)near.add((ii+di)+':'+((jj+dj+nlon)%nlon))}}
+ for(let i=0;i<nlat;i+=st){const la=lat0+i*dlat;if(la<X.S-my||la>X.N+my)continue;for(let j=0;j<nlon;j+=st){if(near&&!near.has(i+':'+j))continue;const lo0=((lon0+j*dlon+540)%360)-180,x=wrap(lo0);if(x<X.W-mx||x>X.E+mx)continue;
+  const v=curAt(m,la,lo0);if(!v||v[0]<0.3||!maskFree(la,lo0))continue;const sd=curSteady(la,lo0),o=X.pt(la,x),a=v[1]*rad,u=L.point(Math.sin(a),-Math.cos(a)),n=L.point(-u.y,u.x);
+  const len=Math.min(30,18+v[0]*7),w=sd>=75?3.4:sd>=50?1.6:1.3,head=sd>=75?9:7.5,A=o.subtract(u.multiplyBy(len/2)),B=o.add(u.multiplyBy(len/2)),H=B.subtract(u.multiplyBy(head)),col='#1257b0';
+  X.line([A,H],{color:col,weight:w,dashArray:sd<50?'4 3':null,lineCap:'butt',opacity:1});
+  X.poly([B,H.add(n.multiplyBy(head*.46)),H.subtract(n.multiplyBy(head*.46))],{stroke:false,fillColor:col,fillOpacity:1});
+  if(cell*st>=34)X.text(o.add(n.multiplyBy(n.y>0?-10:10)),rateTxt(v[0]),'crn')}}}
+function curSpline(p){const out=[];for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;for(let k=0;k<16;k++){const t=k/16,f=c=>.5*(2*p1[c]+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t*t+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t*t*t);out.push(L.point(f('x'),f('y')))}}out.push(L.point(p[p.length-1].x,p[p.length-1].y));return out}
+function curMajor(X,m,route){const z=X.z,k0=Math.max(.75,Math.min(1.5,(z-1)/2.5)),used=[];
+ MAJCUR.forEach(([name,k,sp,line])=>{if((/Somali/.test(name)&&(m<5||m>8))||(route&&!majNear(line)))return;
+  const mean=line.reduce((a,p)=>a+p[1],0)/line.length;let sh=0;while(mean+sh-X.c>180)sh-=360;while(mean+sh-X.c<-180)sh+=360;
+  [sh,sh-360,sh+360].forEach(off=>{const lons=line.map(p=>p[1]+off);if(Math.max(...lons)<X.W-20||Math.min(...lons)>X.E+20)return;
+   const S=curSpline(line.map(p=>X.pt(p[0],p[1]+off))),d=[0];for(let i=1;i<S.length;i++)d.push(d[i-1]+S[i].distanceTo(S[i-1]));const T=d[d.length-1],hl=Math.min(19*k0,T*.35),wmax=8.5*k0;
+   const nrm=i=>{const v=S[Math.min(S.length-1,i+1)].subtract(S[Math.max(0,i-1)]),l=Math.hypot(v.x,v.y)||1;return L.point(-v.y/l,v.x/l)};
+   let e=S.length-1;while(e>0&&T-d[e]<hl)e--;const le=[],ri=[];for(let i=0;i<=e;i++){const w=(2.8+(wmax-2.8)*Math.pow(d[i]/T,.7))/2;le.push(S[i].add(nrm(i).multiplyBy(w)));ri.push(S[i].subtract(nrm(i).multiplyBy(w)))}
+   const n=nrm(e),shape=le.concat([S[e].add(n.multiplyBy(hl*.62)),S[S.length-1],S[e].subtract(n.multiplyBy(hl*.62))],ri.reverse());
+   X.poly(shape,{color:'#fff',weight:1,opacity:.95,fillColor:k==='w'?'#d7332f':'#1668d6',fillOpacity:.93});
+   if(!X.g){const hit=L.polyline(S.map(X.ll),{pane:'curPane',renderer:curPaneR,interactive:false,opacity:0});hit._info=`<b>${esc(name)}</b><br>${k==='w'?'Warm':'Cold'} current · typical ${sp}<br><small>Mean position – it shifts with season and eddies.</small>`;hit.addTo(CURG)}
+   if(off===sh&&z>=2.5){const p=S[Math.floor(S.length*.45)],lab=name.replace(/ \(.*\)/,'').replace('Kuroshio Extension / North Pacific Current','North Pacific Current'),wd=lab.length*5.6+8,box=[p.x-wd/2,p.y-24,p.x+wd/2,p.y-9];
+    if(!used.some(q=>!(box[2]<q[0]||box[0]>q[2]||box[3]<q[1]||box[1]>q[3]))){used.push(box);X.text(p,lab,k==='w'?'cmn cmnw':'cmn cmnc')}}})})}
+function curLegend(){if(curLg){curLg.remove();curLg=null}const R=load('curon',false),J=load('majon',false);if(!R&&!J)return;
+ const ar=(w,dash)=>`<svg width="34" height="10"><path d="M1 5H26" stroke="#1257b0" stroke-width="${w}" ${dash?'stroke-dasharray="4 3"':''}/><path d="M33 5l-9-4v8z" fill="#1257b0"/></svg>`;
+ curLg=document.createElement('div');curLg.className='clg';curLg.innerHTML=`<b>${R?'CURRENTS':'MAJOR CURRENTS'} · ${MONN[curMonth()]}</b>`+(R?`<div>${ar(3.4)} steady (75 %+)</div><div>${ar(1.6)} fairly steady (50–74 %)</div><div>${ar(1.3,1)} variable (under 50 %)</div><div><i>½ 1¼</i> mean rate, knots</div><small>Steadiness is an app estimate</small>`:'')+(J?`<div><u style="background:#d7332f"></u> warm <u style="background:#1668d6"></u> cold</div>`:'');
+ M.map.getContainer?M.map.getContainer().appendChild(curLg):M.map.getDiv().appendChild(curLg)}
+function drawCurrents(){if(!M)return;layersCur.forEach(x=>x.setMap?x.setMap(null):M.hide(x));layersCur=[];if(CURG)CURG.clearLayers();
+ const R=load('curon',false),J=load('majon',false);if(M!==LeafletMap&&!M._curIdle&&window.google&&google.maps){M._curIdle=google.maps.event.addListener(M.map,'idle',curLater)}
+ curLegend();if(!R&&!J)return;if(R&&!CURD){curInit().then(d=>{if(d)drawCurrents()});return}
+ const X=curCtx();if(!X)return;const hasR=!!(state.wps&&state.wps.length>1),m=curMonth();
+ if(R)curRouteing(X,m,hasR&&load('cursc','all')==='route');if(J)curMajor(X,m,hasR&&load('majsc','all')==='route')}
 function majNear(line){const w=state.wps;if(!w)return true;for(let i=1;i<w.length;i++)for(const q of legSamples(w[i-1].p,w[i].p,30))for(let k=1;k<line.length;k++){if(distPtSeg([q[0],norm(q[1])],line[k-1],line[k])<150)return true}return false}
 function curSet(k,v){store(k,v);drawCurrents();setRender()}
 function mpCurBlk(){const st=curRouteStats(),m=curMonth(),hasR=!!state.wps;const along=hasR?MAJCUR.filter(c=>majNear(c[3])):MAJCUR;
- return`<div class="mpb"><h3>Routeing chart currents</h3>${mpTg(!!load('curon',false),"curSet('curon',this.checked)",'Show current arrows','Monthly mean surface current (NOAA/JPL OSCAR 2012–14, 2° grid) – like the arrows on the routeing charts')}
- ${hasR?mpSeg([['route','Along route'],['all','All']],load('cursc','route'),"curSet('cursc','%')"):''}
+ return`<div class="mpb"><h3>Routeing chart currents</h3>${mpTg(!!load('curon',false),"curSet('curon',this.checked)",'Show current arrows','Monthly mean surface current (NOAA/JPL OSCAR 2012–14, 2° grid) – arrow shows direction, thickness shows steadiness (estimate), number is knots')}
+ ${hasR?mpSeg([['route','Along route'],['all','All']],load('cursc','all'),"curSet('cursc','%')"):''}
  <div class="mfmon"><label class="f">Month</label><select onchange="store('curm',+this.value);drawCurrents();setRender()">${MONN.map((x,i)=>`<option value="${i}"${i===m?' selected':''}>${x}</option>`).join('')}</select></div>
  ${st?mpSum((st.avg>=0?'+':'')+st.avg.toFixed(1)+' kn',`mean set along the route in ${MONN[m]} · favourable ${st.fav} % · foul ${st.foul} % · strongest ${st.mx.toFixed(1)} kn`):hasR&&!CURD?mpSum('…','loading the current data'):''}
  <p class="mpn">Averages for planning only – strong cores (Gulf Stream, Kuroshio, Agulhas) run faster than the 2° mean. Check the routeing chart and Ocean Passages for the World.</p></div>
  <div class="mpb"><h3>Major ocean currents</h3>${mpTg(!!load('majon',false),"curSet('majon',this.checked)",'Show major currents','Warm (red) and cold (blue) named currents – mean positions')}
- ${hasR?mpSeg([['route','Along route'],['all','All']],load('majsc','route'),"curSet('majsc','%')"):''}
+ ${hasR?mpSeg([['route','Along route'],['all','All']],load('majsc','all'),"curSet('majsc','%')"):''}
  ${mpSum(along.length,hasR?'major currents within 150 nm of the route':'major ocean currents')}
  <details class="mpg"><summary><b>Breakdown</b><small>${along.length}</small></summary><div class="mpgl">${along.map(c=>`<div class="mpv"><b><i class="sw" style="background:${c[1]==='w'?'#ff8a8a':'#7fb6ff'}"></i> ${esc(c[0])}</b><span>${c[2]}</span><small>${c[1]==='w'?'Warm':'Cold'} current</small></div>`).join('')}</div></details></div>`}
 function tagAt(la,lo){lo=norm(lo);for(let i=0;i<TAGS.length;i++){const p=TAGS[i][2];if(p&&inRing(la,lo,p))return i}return -1}
@@ -3527,7 +3570,7 @@ function printPlan(){if(needPro())return;if(!state.wps){toast('Plan a route firs
  ${sec('8. Approval',`<table style="margin-top:4pt"><tr><th>Prepared by (Navigating Officer)</th><th>Approved by (Master)</th><th>Date</th></tr><tr><td style="height:28pt">${esc(pi.by)}</td><td>${esc(pi.mas)}</td><td></td></tr></table>
   <table style="margin-top:6pt"><tr><th>OOW read and understood – name / rank</th><th>Signature</th><th>Date</th></tr>${'<tr><td style="height:18pt"></td><td></td><td></td></tr>'.repeat(4)}</table>`)}
  <div class="disc">Planning aid only. Route, TSS lanes, publication limits and distances to land are approximate and must be verified on official ENCs/charts and publications (SOLAS V/34, IMO Res. A.893(21)). Tides, UKC, weather, reporting systems, no-go areas and contingency plans must be added by the navigating officer.</div>`;
- setTimeout(()=>window.print(),150)}
+ setTimeout(()=>ppPrint('Passage_plan'),150)}
 function planCard(){const pi=planInfo();return`<div class="card"><h2>Passage plan document</h2>
  <div class="grid"><div><label>Vessel</label><input value="${esc(pi.ves)}" onchange="setPInfo('ves',this.value)"></div><div><label>Voyage no.</label><input value="${esc(pi.voy)}" onchange="setPInfo('voy',this.value)"></div>
  <div><label>Departure draft (m)</label><input value="${esc(pi.dft)}" onchange="setPInfo('dft',this.value)"></div><div><label>Prepared by</label><input value="${esc(pi.by)}" onchange="setPInfo('by',this.value)"></div>
@@ -3710,7 +3753,7 @@ function lpInit(){const c=M.map.getContainer();let T=null,x0=0,y0=0,ev=null;cons
  c.addEventListener('touchstart',e=>{if(e.touches.length!==1){clr();return}const t=e.touches[0];x0=t.clientX;y0=t.clientY;clr();T=setTimeout(()=>{T=null;if(FIXPICK||MAPEDIT||(typeof DRW!=='undefined'&&DRW.mode))return;const r=c.getBoundingClientRect();const ll=M.map.containerPointToLatLng([x0-r.left,y0-r.top]);lpMenu(ll);navigator.vibrate&&navigator.vibrate(15)},550)},{passive:true});
  c.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0];if(e.touches.length!==1||Math.hypot(t.clientX-x0,t.clientY-y0)>10)clr()},{passive:true});
  ['touchend','touchcancel'].forEach(k=>c.addEventListener(k,clr,{passive:true}));
- c.addEventListener('contextmenu',e=>{e.preventDefault()});M.map.on('moveend',()=>{try{if(load('curon',false)&&!(state.wps&&load('cursc','route')==='route'))drawCurrents()}catch(err){}});
+ c.addEventListener('contextmenu',e=>{e.preventDefault()});M.map.on('moveend',curLater);
  M.map.on('contextmenu',e=>{if(window._lpT&&Date.now()-window._lpT<800)return;if(FIXPICK||MAPEDIT||(typeof DRW!=='undefined'&&DRW.mode))return;lpMenu(e.latlng)});plotsDraw()}
 
 function mapClick(p){if(FIXPICK){fixPicked(p);return}if(!DRW.mode){if(MAPEDIT&&state.wps)setTimeout(()=>editTap(p),30);return}if(DRW.mode==='nogo'){DRW.pts.push(p);drawTmp();drawTxt();return}
@@ -3815,14 +3858,14 @@ function sOpts(){const d=$('sWhere').value==='dev';$('sFmt').disabled=!d}
 function saveAs(){if(!state.wps){toast('Plan a route first');return}$('libName').value=($('sNm').value||'').trim();libSave()}
 function printWhat(v){if(v==='wps')return printWps();if(v==='plan')return printPlan();exportCSV()}
 function saveRouteFile(nm){if(!state.wps){toast('Plan a route first');return}const r=state.alts[state.sel];const o={ppRoute:1,v:1,saved:new Date().toISOString(),from:PORTS[state.from].n,to:PORTS[state.to].n,etd:$('etd').value,speed:+$('speed').value,
- wps:state.wps.map(x=>({p:x.p,t:x.t,n:wpName(x)||'',xtd:x.xtd,spd:x.spd})),zov:r.zov||{}};dl((nm&&String(nm).trim()?String(nm).trim():fname())+'.route.json',JSON.stringify(o,null,1),'application/json');toast('Route file saved – load it in Plan › Import route file')}
+ wps:state.wps.map(x=>({p:x.p,t:x.t,n:wpName(x)||'',xtd:x.xtd,spd:x.spd})),zov:r.zov||{}};dl((nm&&String(nm).trim()?String(nm).trim():fname())+'.route.json',JSON.stringify(o,null,1),'application/json')}
 function loadRouteFile(j){if(j.etd){$('etd').value=j.etd}if(j.speed){$('speed').value=j.speed}
  return importRTZ(null,{name:(j.from||'')+' - '+(j.to||''),fmt:'saved route',pts:j.wps.map((q,i)=>({p:q.p,t:'wp',rn:q.n||'',xtd:q.xtd||null,spd:q.spd||0,rad:0}))}).then(()=>{const r=state.alts[state.sel];if(r&&j.zov){r.zov=j.zov;render()}})}
 function printWps(){if(!state.wps){toast('Plan a route first');return}const w=state.wps,res=state.res,A=PORTS[state.from],B=PORTS[state.to];
  const rows=w.map((x,i)=>{const z=wpZone(i,x,res,w.length);return`<tr><td>${i+1}</td><td style="text-align:left">${esc(wpName(x)||'')}</td><td>${fmtLat(x.p[0])}</td><td>${fmtLon(x.p[1])}</td><td>${x.c!=null?x.c.toFixed(1):''}</td><td>${i?fmtNm(x.d):''}</td><td>${fmtNm(x.cum)}</td><td>${x.spd||''}</td><td>${fmtUTC(x.eta-z*36e5).replace('Z','')} (${fmtZs(z)})</td><td>${fmtUTC(x.eta)}</td></tr>`}).join('');
  $('printArea').innerHTML=`<div class="pw"><h1 style="font:700 16px Arial;margin:0 0 4px">Waypoint list – ${esc(A.n)} → ${esc(B.n)}</h1><div style="font:11px Arial;margin-bottom:8px">${fmtNm(res.total)} nm · ${fmtDur(res.hours)} · ETD ${esc($('etd').value.replace('T',' '))} LT · printed ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC</div>
  <table style="border-collapse:collapse;width:100%;font:10.5px Arial" border="1" cellpadding="3"><thead><tr><th>WP</th><th>Name</th><th>Lat</th><th>Lon</th><th>Co°T</th><th>Dist</th><th>Total</th><th>Kn</th><th>ETA LT (ZT)</th><th>ETA UTC</th></tr></thead><tbody style="text-align:center">${rows}</tbody></table></div>`;
- document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printing'),800)},120)}
+ document.body.classList.add('printing');setTimeout(()=>{ppPrint('Waypoint_list');setTimeout(()=>document.body.classList.remove('printing'),800)},120)}
 /* ---- map tabs, maximise ---- */
 function openPubTab(k){const sh=$('pSheet');const open=sh.classList.contains('open')&&!sh.classList.contains('peek');
  if(open&&PUBSEL===k){togglePPanel(false);return}if(PUBSEL!==k){PUBSEL=k;store('pubsel',k);drawPubs()}togglePPanel(true)}
@@ -4573,7 +4616,29 @@ function render(){
 }
 
 /* ================= Export ================= */
-function dl(name,text,type){if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem){const P=Capacitor.Plugins;P.Filesystem.writeFile({path:name,data:String(text),directory:'CACHE',encoding:'utf8',recursive:true}).then(r=>{if(P.Share)return P.Share.share({title:name,dialogTitle:'Save or send '+name,url:r.uri}).catch(()=>{});toast('Saved')}).catch(e=>toast('Could not save: '+e.message));return}const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function dl(name,text,type,done){
+ const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins,nat=!!(P&&P.Filesystem),phone=nat||matchMedia('(pointer:coarse)').matches,pick=!nat&&!!window.showSaveFilePicker;
+ const ok=m=>{if(m)toast(m);if(done)done()};
+ const down=()=>{const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);ok('Saved in your Downloads folder')};
+ const share=()=>{if(nat){P.Filesystem.writeFile({path:name,data:String(text),directory:'CACHE',encoding:'utf8',recursive:true}).then(r=>P.Share?P.Share.share({title:name,dialogTitle:'Send '+name,url:r.uri}).then(()=>ok()).catch(()=>{}):toast('Sharing is not available')).catch(e=>toast('Could not share: '+e.message));return}
+  const f=new File([text],name,{type:type||'text/plain'}),alt=new File([text],name+'.txt',{type:'text/plain'}),g=navigator.canShare&&(navigator.canShare({files:[f]})?f:navigator.canShare({files:[alt]})?alt:null);
+  if(g)navigator.share({files:[g],title:name}).then(()=>ok()).catch(e=>{if(e.name!=='AbortError')down()});else down()};
+ const toDevice=async()=>{if(nat){const put=n=>P.Filesystem.writeFile({path:'Passage Planner/'+n,data:String(text),directory:'DOCUMENTS',encoding:'utf8',recursive:true});
+   try{try{await P.Filesystem.requestPermissions()}catch(e){}let n=name;try{await put(n)}catch(e){n=name.replace(/(\.[^.]*)?$/,'_'+Date.now().toString(36)+'$1');await put(n)}ok('Saved to Documents › Passage Planner › '+n)}
+   catch(e){toast('This phone did not allow saving. Choose where to send it.');share()}return}
+  if(pick){try{const h=await showSaveFilePicker({suggestedName:name});const w=await h.createWritable();await w.write(new Blob([text],{type}));await w.close();ok('Saved: '+h.name)}catch(e){if(e.name!=='AbortError')down()}return}
+  down()};
+ const old=document.getElementById('svSheet');if(old)old.remove();
+ const d=document.createElement('div');d.id='svSheet';d.className='sv';d.setAttribute('role','dialog');d.setAttribute('aria-label','Export file');
+ const btn=(cls,t,sub,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=t;if(sub){const m=document.createElement('small');m.textContent=sub;b.appendChild(m)}b.onclick=()=>{d.remove();if(fn)fn()};box.appendChild(b)};
+ const box=document.createElement('div');box.innerHTML='<h4>Export file</h4><small class="svn"></small>';box.querySelector('.svn').textContent=name;d.appendChild(box);
+ btn('p','💾 Save to '+(phone?'phone':'computer'),nat?'Documents › Passage Planner':pick?'Choose the folder and file name':'Goes to your Downloads folder',toDevice);
+ if(nat||(phone&&navigator.canShare))btn('','↗ Share / Send','Email, Messenger, Drive, other apps',share);
+ if(pick)btn('','⬇ Quick download','Goes to your Downloads folder',down);
+ btn('','Cancel');d.onclick=e=>{if(e.target===d)d.remove()};([...document.querySelectorAll('dialog[open]')].pop()||document.body).appendChild(d)}
+/* Printing does not work inside the installed Android app: save the document as a page that prints to PDF from any browser. */
+function ppPrint(title){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())){window.print();return}
+ dl(title+'_'+new Date().toISOString().slice(0,10)+'.html','<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font:11pt Arial;margin:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt;vertical-align:top;text-align:left}.txt{white-space:pre-wrap;font:9pt monospace}svg{max-width:100%}</style>'+document.getElementById('printArea').innerHTML,'text/html')}
 const fname=()=>(PORTS[state.from].n+'-'+PORTS[state.to].n).replace(/[^\w\-]+/g,'_');
 function exportCSV(){if(needPro())return;const w=state.wps;let s='WP,Name,Lat,Lon,LatDD,LonDD,CourseT,LegNM,TotalNM,ETA_UTC,XTD_m,Zone,Alteration,WheelOver_nm,Speed_kn,ETA_LT_ZT,DepthBand\n';
  w.forEach((x,i)=>s+=[x.lab,`"${(wpName(x)||'').replace(/"/g,"'")}"`,fmtLat(x.p[0]),fmtLon(x.p[1]),x.p[0].toFixed(5),norm(x.p[1]).toFixed(5),x.c!=null?x.c.toFixed(1):'',x.d.toFixed(1),x.cum.toFixed(1),new Date(x.eta).toISOString(),x.xtd!=null?x.xtd:'',zoneLabel(x,i,w),altTxt(x),x.wo!=null?x.wo.toFixed(2):'',x.spd||'',fmtLTz(x.eta,wpZone(i,x,state.res,w.length)).replace(' LT',''),i?DBAND[x.band]:''].join(',')+'\n');dl(fname()+'.csv',s,'text/csv')}
@@ -5200,7 +5265,7 @@ function printWarnings(){if(!state.wps){toast('Plan a route first');return}const
  ${printMapSVG(n,buf)}
  ${n.length?`<table><tr><th>#</th><th>Warning</th><th>Type</th><th>Distance</th><th>Run / ETA</th></tr>${n.map((x,i)=>{const c=warnCat(x.w.text);return`<tr><td><span class="no" style="background:${G_COL[wGroup(x.w)]}">${i+1}</span></td><td><b>${esc(x.w.id)}</b><br><span style="font-size:8pt">${esc(x.w.src||'')} ${esc(x.w.issued||'')}</span></td><td>${esc(c[0])}</td><td>${x.d<0.1?'<b>On route</b>':x.d.toFixed(1)+' nm'}</td><td>${fmtNm(x.cum)} nm<br>${fmtUTC(etaAt(x.cum))}</td></tr><tr><td></td><td colspan="4" class="txt">${esc(x.w.text)}</td></tr>`}).join('')}</table>`:`<p>No loaded warning lies within ${buf} nm of the route.</p>`}
  <div class="disc">Planning aid only. Positions are read automatically from the warning text: check each against the original broadcast. This list does not replace monitoring of NAVTEX, SafetyNET/EGC and NAVAREA broadcasts as required by SOLAS.</div>`;
- setTimeout(()=>window.print(),150)}
+ setTimeout(()=>ppPrint('Route_warnings'),150)}
 // ---- warnings page list
 function renderWarnList(){const el=$('nwList');if(!el)return;const f=$('nwFilter').value;
  let L=f==='hidden'?[...WARN.user.map((w,i)=>({w,i})).filter(x=>warnStatus(x.w)!=='ok'),...liveAll().filter(w=>warnStatus(w)!=='ok').map(w=>({w}))]:[...WARN.user.map((w,i)=>({w,i})).filter(x=>warnStatus(x.w)==='ok'),...allWarnings().filter(w=>!w.user).map(w=>({w}))];
@@ -5811,7 +5876,7 @@ wrapNotes();new MutationObserver(m=>{for(const x of m)for(const n of x.addedNode
 
 /* ---- backup / restore of everything kept on this device ---- */
 function backupAll(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(pp2_|help_|g_)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){toast('This browser blocks storage – nothing to back up');return}
- const d=new Date().toISOString().slice(0,10).replace(/-/g,'');dl(`passage-planner-backup-${d}.json`,JSON.stringify({app:'passage-planner',saved:new Date().toISOString(),data:o}),'application/json');try{localStorage.setItem('lic_bk',String(Date.now()))}catch(x){}toast(`Backup saved (${Object.keys(o).length} items)`)}
+ const d=new Date().toISOString().slice(0,10).replace(/-/g,'');dl(`passage-planner-backup-${d}.json`,JSON.stringify({app:'passage-planner',saved:new Date().toISOString(),data:o}),'application/json',()=>{try{localStorage.setItem('lic_bk',String(Date.now()))}catch(x){}toast(`Backup saved (${Object.keys(o).length} items)`)})}
 $('rsFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='passage-planner'||!j.data)throw 0;
  Object.entries(j.data).forEach(([k,v])=>{if(/^lic_/.test(k))return;try{localStorage.setItem(k,v)}catch(x){}});try{if(j.data.pp2_etdlt==null)localStorage.removeItem('pp2_etdlt')}catch(x){}window.NOSAVE=true;toast('Backup restored – reloading');setTimeout(()=>location.reload(),800)}catch(x){toast('That is not a passage-planner backup file')}};
 (function(){try{const k='pp2__t';localStorage.setItem(k,'1');localStorage.removeItem(k)}catch(e){setTimeout(()=>toast('⚠ This browser is not keeping your data – open the file in Chrome or Safari, or use ☰ → Backup'),2500)}})();
@@ -5820,7 +5885,7 @@ $('rsFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 function savePlanFile(){const r=state.alts&&state.alts[state.sel];if(!r||!state.res){toast('Plan a route first');return}autoSave();
  const get=k=>{try{return localStorage.getItem('pp2_'+k)}catch(e){return null}};const A=PORTS[state.from],B=PORTS[state.to];
  const o={app:'passage-planner',kind:'plan',v:1,saved:new Date().toISOString(),title:`${A.n} → ${B.n}`,data:{autosave:get('autosave'),etd:get('etd'),etdlt:get('etdlt'),ztm:get('ztm'),speed:get('speed'),from:get('from'),to:get('to'),sail:get('sail'),clim:get('clim'),gci:get('gci'),off:get('off'),vdp:get('vdp'),c3:get('c3'),wx:get('wx'),safe:get('safe'),pinfo:get('pinfo')}};
- const nm=`${A.n}-${B.n}_${($('etd').value||'').slice(0,10)}`.replace(/[^\w\-]+/g,'_');dl(nm+'.plan.json',JSON.stringify(o),'application/json');toast('Passage plan file saved')}
+ const nm=`${A.n}-${B.n}_${($('etd').value||'').slice(0,10)}`.replace(/[^\w\-]+/g,'_');dl(nm+'.plan.json',JSON.stringify(o),'application/json')}
 $('opFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='passage-planner'||j.kind!=='plan'||!j.data||!j.data.autosave)throw 0;
  Object.entries(j.data).forEach(([k,v])=>{try{if(v!=null)localStorage.setItem('pp2_'+k,v)}catch(x){}});try{if(j.data.etdlt==null)localStorage.removeItem('pp2_etdlt');if(j.data.ztm==null)localStorage.removeItem('pp2_ztm')}catch(x){}try{localStorage.setItem('pp2_view',JSON.stringify('pp'))}catch(x){}
  window.NOSAVE=true;toast('Opening '+(j.title||'passage plan')+'…');setTimeout(()=>location.reload(),700)}catch(x){toast('That is not a passage plan file')}};
@@ -6260,8 +6325,9 @@ function mfPx(s){const H=innerHeight-(innerWidth>=900?0:64);return s==='full'?Ma
 function mfSet(px){document.body.style.setProperty('--shH',Math.round(px)+'px');const sh=$('sheet');if(sh)sh.classList.toggle('off',px<1)}
 function mfOpen(s,force){if(!document.body.classList.contains('mf'))return;if(innerWidth>=900&&s!=='off')s='full';const ord={off:0,half:1,full:2};if(!force&&ord[s]<ord[MFS])return;MFS=s;mfSet(mfPx(s));mfTabSync();setTimeout(()=>{try{M.map.invalidateSize()}catch(e){}},260)}
 function mfTabSync(){const v=document.body.dataset.view||'pp';if(MFS==='off'&&$('ttl'))$('ttl').textContent='PASSAGE PLAN';document.querySelectorAll('#fbar button').forEach(b=>{const f=b.dataset.f;b.classList.toggle('on',f==='menu'?document.body.classList.contains('mbar'):(MFS!=='off'&&f===v))})}
-function mfTab(f){if(f==='menu'){mpToggle();return}
- if(['vt','pi'].includes(f)&&needPro())return;const v=document.body.dataset.view;
+function mfOthersOff(){if($('setSheet')&&$('setSheet').classList.contains('open'))setClose();try{if($('pSheet').classList.contains('open'))togglePPanel(false)}catch(e){}try{if($('wSheet').classList.contains('open'))toggleWPanel(false)}catch(e){}}
+function mfTab(f){if(f==='menu'){const on=!document.body.classList.contains('mbar');mfOthersOff();if(on&&MFS!=='off')mfOpen('off',true);mpToggle(on);return}
+ if(['vt','pi'].includes(f)&&needPro())return;mfOthersOff();if(document.body.classList.contains('mbar'))mpToggle(false);const v=document.body.dataset.view;
  if(v===f&&MFS!=='off'){mfOpen('off',true);return}showView(f);if(MFS==='off')mfOpen('half',true);else mfTabSync();if(f==='vt')mfRender();if(f==='pi')piView()}
 const MONS='JanFebMarAprMayJunJulAugSepOctNovDec';
 function mfT(ms,z){if(ms==null||!isFinite(ms))return'—';const d=new Date(ms-z*36e5);return d.getUTCDate()+' '+MONS.substr(d.getUTCMonth()*3,3)+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')}
@@ -6464,7 +6530,7 @@ function ucBuild(t,fmt){const I=ucItems(t);if(!I.length)return null;const T=t===
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=['id,source,shape,vertex,lat,lon,radius_nm,distance_from_route_nm,text'];
  I.forEach(o=>o.sh.forEach(g=>{const P=g.t==='circle'?[g.pts[0]]:g.pts;P.forEach((p,i)=>{const c=ucLL(p);rows.push([q(o.id),q(o.src),g.t==='pt'?'point':g.t==='circle'?'circle':g.t==='line'?'line':'area',i+1,c[0],c[1],g.t==='circle'?(g.r||''):'',o.d!=null?o.d.toFixed(1):'',i===0?q(o.text.slice(0,1500)):'""'].join(','))})}));
  return{nm,type:'text/csv',n:I.length,txt:rows.join('\r\n')+'\r\n'}}
-function ucExport(t){if(needPro())return;const f=load('ucf','kml'),r=ucBuild(t,f);if(!r){toast('Nothing with a position to export');return}dl(r.nm,r.txt,r.type);toast(r.n+' warning'+(r.n>1?'s':'')+' exported')}
+function ucExport(t){if(needPro())return;const f=load('ucf','kml'),r=ucBuild(t,f);if(!r){toast('Nothing with a position to export');return}dl(r.nm,r.txt,r.type)}
 function ucBlk(t){const N=ucItems(t).length,R=load(t==='na'?'nwR':t==='tp'?'tpR':'nxR','50'),f=load('ucf','kml');
  return`<details class="mpg ucx"${load('ucopen',false)?' open':''} ontoggle="store('ucopen',this.open)"><summary><span class="nbg" style="--c:#22c55e">⬇</span><span class="nbt"><b>Export as user chart</b><small>${N} with a position${state.wps&&R!=='all'?' · within '+R+' nm of the route':''}</small></span><i class="chev"></i></summary><div class="mpgl"><p class="mpn">Every object carries its number and text. Uses the distance chosen above. Files open in chart software and plotters that read KML, GPX or CSV.</p>
  <div class="mseg">${UCF.map(([v,l])=>`<button class="${v===f?'on':''}" onclick="store('ucf','${v}');setRender()">${l}</button>`).join('')}</div>
