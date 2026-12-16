@@ -2054,7 +2054,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 }
 @media (min-width:1500px){:root{--navW:640px;--panW:clamp(660px,40vw,860px)}body.mf #shBody,body.mf #setBody{zoom:1.2}}
 @media (min-width:2000px){:root{--navW:720px;--panW:900px}}
-</style></head><body>
+</style><style>#hSel{gap:6px!important}#hSel .dn.ct button.on{background:#3b8cff;color:#04121f}</style></head><body>
 <div id="printArea"></div>
 <nav class="fbar" id="fbar">
  <button data-f="pp"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><path d="M7.5 18.5h5a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h5"/></svg></i><span>Plan</span></button>
@@ -2114,7 +2114,7 @@ html body #setBody .mpb{padding:10px 10px 6px!important}
 
  </div>
  <div class="gpstag" id="gpsTag"></div>
- <div class="msel" id="hSel"><select id="hChart" aria-label="Chart" hidden><option value="offline">Plain chart</option></select><select id="hScheme" aria-label="Display" hidden><option value="day">Day</option><option value="night">Night</option></select><div class="dn" role="group" aria-label="Day or night display"><button type="button" data-s="day" onclick="setScheme('day')" title="Day display" aria-label="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button><button type="button" data-s="night" onclick="setScheme('night')" title="Night display (dark, red-tinted for the bridge)" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="st"/></svg></button></div></div></div>
+ <div class="msel" id="hSel"><select id="hChart" aria-label="Chart" hidden><option value="offline">Plain chart</option></select><select id="hScheme" aria-label="Display" hidden><option value="day">Day</option><option value="night">Night</option></select><div class="dn ct" role="group" aria-label="Chart"><button type="button" data-m="offline" class="on" onclick="pickMap('offline')" title="Plain chart (works offline)" aria-label="Plain chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13L15 19.5l-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button><button type="button" data-m="street" onclick="pickMap('street')" title="OpenSeaMap seamarks (needs internet)" aria-label="OpenSeaMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M9.5 6h5l-1 9h-3z"/><path d="M8 15h8l-1 3H9z"/><path d="M3 20.5c2 0 2-1.2 4.5-1.2S10 20.5 12 20.5s2-1.2 4.5-1.2 2.5 1.2 4.5 1.2"/></svg></button></div><div class="dn" role="group" aria-label="Day or night display"><button type="button" data-s="day" onclick="setScheme('day')" title="Day display" aria-label="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button><button type="button" data-s="night" onclick="setScheme('night')" title="Night display (dark, red-tinted for the bridge)" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" class="st"/></svg></button></div></div></div>
   <div class="mkey"><span class="mapfoot" id="chartStat"></span></div>
 </div>
 <div class="wscrim" id="wScrim" onclick="toggleWPanel(false)"></div>
@@ -3145,7 +3145,7 @@ function applyChart(){CSTAT=[];setTimeout(statUpd,300);let mode=$('chartSel').va
  if($('lySea')&&$('lySea').checked)specs.push(SEAMARKS);
  try{M.setChart(specs,mode==='street'?'osm':mode)}catch(e){console.error(e)}}
 function setChart(c){if(c!=='street')c='offline';$('chartSel').value=c;try{$('hChart').value=c}catch(e){}applyChart()}
-function setScheme(s){if(s!=='night')s=s==='dusk'?'night':'day';document.querySelectorAll('#schemeSeg button,#hSel .dn button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));try{$('hScheme').value=s}catch(e){}
+function setScheme(s){if(s!=='night')s=s==='dusk'?'night':'day';document.querySelectorAll('#schemeSeg button,#hSel .dn:not(.ct) button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));try{$('hScheme').value=s}catch(e){}
  if(M&&M.scheme)M.scheme(s);if(s==='day')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','dark');store('scheme',s)}
 function setupCharts(){const sel=$('chartSel');store('chart','offline');const c0='offline';sel.value='offline';sel.onchange=applyChart;
  document.querySelectorAll('#schemeSeg button').forEach(b=>b.onclick=()=>setScheme(b.dataset.s));
@@ -7051,7 +7051,12 @@ const WxLayer=L.Layer.extend({onAdd(map){this._m=map;const c=this._c=L.DomUtil.c
   const img=g.createImageData(Math.ceil(c.width/(st*dpr)),Math.ceil(c.height/(st*dpr)));const W=img.width,H=img.height;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ll=m.containerPointToLatLng([x*st+st/2,y*st+st/2]),r=wxVal(G,ll.lat,ll.lng,h,mode);if(!r)continue;const col=wxCol(r.v,mode),o=(y*W+x)*4;img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=150}
   const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').putImageData(img,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(t,0,0,c.width,c.height);
-  const sp=56*dpr;g.lineCap='round';for(let y=sp/2;y<c.height;y+=sp)for(let x=sp/2;x<c.width;x+=sp){const ll=m.containerPointToLatLng([x/dpr,y/dpr]),r=wxVal(G,ll.lat,ll.lng,h,mode);if(!r)continue;const a=((r.d+180)%360)*rad,L2=(mode==='wind'?10+Math.min(14,r.v*.45):10+Math.min(14,r.v*3))*dpr;
+  if(typeof LAND!=='undefined'&&LAND){const bb=m.getBounds(),W0=bb.getWest(),E0=bb.getEast(),S0=bb.getSouth(),N0=bb.getNorth(),z=m.getZoom(),mn=z<4?1:z<6?.3:z<8?.05:0,Wp=256*Math.pow(2,z),P0=m.latLngToContainerPoint([0,0]),ox=(P0.x-Wp/2)*dpr,oy=(P0.y-Wp/2)*dpr,kx=Wp*dpr/360,ky=Wp*dpr,tol=2.5*dpr;
+  g.save();g.lineJoin='bevel';g.strokeStyle='rgba(20,24,30,.9)';g.lineWidth=(z<5?1.3:1.7)*dpr;g.beginPath();
+  for(const r of LAND){const q=r.b;if(q[2]<W0||q[0]>E0||q[3]<S0||q[1]>N0)continue;if(q[2]-q[0]<mn&&q[3]-q[1]<mn)continue;const p=r.p,n=p.length;let px=(p[0]+180)*kx+ox,py=mercY(p[1])*ky+oy;g.moveTo(px,py);
+   for(let k=2;k<n;k+=2){const x=(p[k]+180)*kx+ox;if(Math.abs(x-px)<tol){const y0=mercY(p[k+1])*ky+oy;if(Math.abs(y0-py)<tol)continue;g.lineTo(x,y0);px=x;py=y0;continue}const y=mercY(p[k+1])*ky+oy;g.lineTo(x,y);px=x;py=y}g.closePath()}
+  g.stroke();g.restore()}
+ const sp=56*dpr;g.lineCap='round';for(let y=sp/2;y<c.height;y+=sp)for(let x=sp/2;x<c.width;x+=sp){const ll=m.containerPointToLatLng([x/dpr,y/dpr]),r=wxVal(G,ll.lat,ll.lng,h,mode);if(!r)continue;const a=((r.d+180)%360)*rad,L2=(mode==='wind'?10+Math.min(14,r.v*.45):10+Math.min(14,r.v*3))*dpr;
    g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.6*dpr;g.beginPath();g.moveTo(0,L2/2);g.lineTo(0,-L2/2);g.moveTo(-3.5*dpr,-L2/2+5*dpr);g.lineTo(0,-L2/2);g.lineTo(3.5*dpr,-L2/2+5*dpr);g.stroke();g.restore();
    g.font=`600 ${9*dpr}px Inter,system-ui,sans-serif`;g.fillStyle='rgba(255,255,255,.95)';g.textAlign='center';g.fillText(mode==='wind'?Math.round(r.v):r.v.toFixed(1),x,y+L2/2+10*dpr)}}});
 function wxEnsure(){if(!wxLayer&&M&&M.map){wxLayer=new WxLayer();wxLayer.addTo(M.map)}}
@@ -7129,4 +7134,6 @@ function mfSetup(){if(document.body.classList.contains('mf'))return;const B=docu
  MFS='off';mfSet(0);mfTabSync();mfRender();
  setTimeout(()=>{try{M.map.invalidateSize();if(state.wps)mapHome()}catch(e){}},300)}
 </script>
-</body></html>
+<script>function ctSync(){const e=$('lySea'),m=e&&e.checked?'street':'offline';document.querySelectorAll('#hSel .dn.ct button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+function pickMap(m){if($('chartSel').value!=='offline')setChart('offline');const e=$('lySea');if(e&&e.checked!==(m==='street')){e.checked=(m==='street');e.dispatchEvent(new Event('change',{bubbles:true}))}ctSync()}
+(function(){const e=$('lySea');if(e)e.addEventListener('change',ctSync);ctSync()})();</script></body></html>
