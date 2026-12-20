@@ -732,7 +732,7 @@ details.eband>summary:after{content:'▸';margin-left:auto;color:var(--mut);font
 .drrow label{margin:0}.drrow input{height:36px;text-align:center;border-radius:6px}
 .drrow small{grid-column:1/-1;font-size:11px}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s)"></script>
+
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#e9f0fb;--card:#fff;--ink:#0b1f3a;--mut:#5a6f8c;--acc:#1d5fd6;--h1:#0a2a5e;--h2:#1d5fd6;--gold:#f0b429;--ok:#0b8f7d;--warn:#a8710f;--bad:#c0392b;--line:#d3e0f2;--calc:#e6effc;--tot:#dcf2ee;--sh:0 4px 14px #0a2a5e1a}
@@ -2666,6 +2666,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let D,NODES,PORTS,TAGS,ADJ,MASKBITS,MROWB;
 async function inflate(b64){const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
  const ds=new DecompressionStream('deflate');const buf=await new Response(new Blob([bin]).stream().pipeThrough(ds)).arrayBuffer();return new Uint8Array(buf)}
+/* Saved results of the two big start-up calculations (they never change between app versions unless the built-in data changes) */
+let PCDB;function pcOpen(){return PCDB||(PCDB=new Promise(ok=>{try{const q=indexedDB.open('ppCalc',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);q.onblocked=()=>ok(null)}catch(_){ok(null)}}))}
+async function pcGet(k,sig){try{const d=await pcOpen();if(!d)return null;return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>{const v=q.result;ok(v&&v.sig===sig?v:null)};q.onerror=()=>ok(null)})}catch(_){return null}}
+async function pcPut(k,v){try{const d=await pcOpen();if(d)d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(_){}}
+function pcHash(x,h){h=h||2166136261;if(typeof x==='string'){for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}}else{const b=new Uint8Array(x.buffer,x.byteOffset,x.byteLength);for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,16777619)}}return h>>>0}
+function pcGraphSig(){const {off,nb}=ADJ,n=off.length-1;let h=pcHash(off);h=pcHash(nb,h);let t='';for(let i=0;i<n;i+=97)t+=NODES[i][0]+','+NODES[i][1]+';';return 'g'+n+'-'+nb.length+'-'+pcHash(t,h)}
 async function loadData(){
  D=JSON.parse(new TextDecoder().decode(await inflate(DATA_B64)));
  MASKBITS=await inflate(MASK.b64);MROWB=Math.ceil(MASK.cols/8);loadLand();
@@ -2681,7 +2687,7 @@ async function loadData(){
  ADJ={off:deg,nb,w,tm,ecA,noA,atA};setTimeout(depthInit,0);
  {const tx=new Uint8Array(deg[n]);XS.forEach((x,j)=>{const S=new Set(x.ids);for(const u of x.ids)for(let e=deg[u];e<deg[u+1];e++)if(S.has(nb[e]))tx[e]=j+1;
   for(let u=0;u<n;u++){const p=NODES[u],lo=norm(p[1]);if(p[0]<x.bb[0]-1||p[0]>x.bb[1]+1||lo<x.bb[2]-1||lo>x.bb[3]+1)continue;for(let e=deg[u];e<deg[u+1];e++){if(tx[e])continue;const v=nb[e];if(legSamples(NODES[u],NODES[v],2).some(q=>xsNear(q,x,3)))tx[e]=j+1}}});ADJ.tx=tx}
- {const ex=new Float32Array(deg[n]),cx=new Uint8Array(deg[n]);for(let u=0;u<n;u++)for(let e=deg[u];e<deg[u+1];e++){const v=nb[e];if(v<u)continue;const r=ecaSegX(NODES[u],NODES[v],2);if(!r.d&&!r.c)continue;ex[e]=r.d;cx[e]=r.c;for(let f=deg[v];f<deg[v+1];f++)if(nb[f]===u){ex[f]=r.d;cx[f]=r.c}}ADJ.ecX=ex;ADJ.ecC=cx}
+ {const sig='eca1-'+pcGraphSig()+'-'+pcHash(JSON.stringify(ZONES)),hit=await pcGet('eca',sig);if(hit&&hit.ex&&hit.ex.length===deg[n]){ADJ.ecX=hit.ex;ADJ.ecC=hit.cx}else{const ex=new Float32Array(deg[n]),cx=new Uint8Array(deg[n]);for(let u=0;u<n;u++)for(let e=deg[u];e<deg[u+1];e++){const v=nb[e];if(v<u)continue;const r=ecaSegX(NODES[u],NODES[v],2);if(!r.d&&!r.c)continue;ex[e]=r.d;cx[e]=r.c;for(let f=deg[v];f<deg[v+1];f++)if(nb[f]===u){ex[f]=r.d;cx[f]=r.c}}ADJ.ecX=ex;ADJ.ecC=cx;pcPut('eca',{sig,ex,cx})}}
  buildTSS();
  PORTS.forEach((p,i)=>{p.id=i;p.key=(p.n+' '+(p.cn||'')+' '+(p.c||'')+' '+(p.a||'')).toLowerCase()});
 }
@@ -2716,7 +2722,9 @@ let SHL=null;function shBad(c){if(c===255)return false;if(c===0)return true;if(S
 function shDepthTxt(c){return c===0?'island / drying':c===255?'>30 m':'<'+5*c+' m'}
 function segClear(a,b){if(!DG)return true;for(const q of legSamples(a,b,1)){if(shBad(shC(q[0],q[1])))return false}return true}
 function segMinC(a,b,step){let m=255;if(!DG)return m;for(const q of legSamples(a,b,step||0.5)){const c=shC(q[0],q[1]);if(c<m){m=c;if(m===0)break}}return m}
-function shEdges(){if(!DG||!ADJ||!ADJ.off)return;const {off,nb}=ADJ,n=off.length-1,E=off[n],C=new Uint8Array(E).fill(255);
+async function shEdges(){if(!DG||!ADJ||!ADJ.off)return;let D='';for(let i=0;i<DEPTHB64.length;i+=61)D+=DEPTHB64[i];const sig='sh1-'+pcGraphSig()+'-'+DEPTHRUNS+'-'+DEPTHB64.length+'-'+pcHash(D),hit=await pcGet('sh',sig);
+ if(hit&&hit.C&&hit.C.length===ADJ.off[ADJ.off.length-1]){ADJ.shC=hit.C;shApply();return}shEdgesCalc();pcPut('sh',{sig,C:ADJ.shC})}
+function shEdgesCalc(){const {off,nb}=ADJ,n=off.length-1,E=off[n],C=new Uint8Array(E).fill(255);
  for(let u=0;u<n;u++)for(let e=off[u];e<off[u+1];e++){const v=nb[e];if(v<u){for(let f=off[v];f<off[v+1];f++)if(nb[f]===u){C[e]=C[f];break}continue}C[e]=segMinC(NODES[u],NODES[v],1)}
  ADJ.shC=C;shApply()}
 let SHEX=null;
@@ -4343,8 +4351,8 @@ function editCommit(r,msg,chk){r.edited=true;r.ecaDone=false;r.base=null;r.gcMan
  const bad=[];(chk||[]).forEach(i=>{if(i<1||i>=r.wps.length)return;const a=r.wps[i-1],b=r.wps[i];if(a.t==='fair'||b.t==='fair'||a.t==='berth'||b.t==='berth')return;if(!clearLeg(a.p,b.p))bad.push(i)});
  state.noFit=true;render();state.noFit=false;if(bad.length)toast(`⚠ The leg${bad.length>1?'s':''} next to this waypoint cross${bad.length>1?'':'es'} land / ATBA (≥2 nm clearance) – adjust it`);else if(msg)toast(msg)}
 function editMove(i,p){const r=curR();if(!r.wps[i])return;editSnap();r.wps[i]={...r.wps[i],ref:null,ecaAuto:false,eca:null,sa:null,gcm:null,p:[p[0],p[1]],t:r.wps[i].t==='gc'||r.wps[i].t==='tss'||r.wps[i].t==='canal'||r.wps[i].t==='eca'||r.wps[i].t==='sa'?'wp':r.wps[i].t,n:r.wps[i].t==='pilot'?r.wps[i].n:''};unwrap(r.wps);editCommit(r,'Waypoint moved',[i,i+1])}
-function editDel(i){const r=curR();if(i===0||i===r.wps.length-1){toast('Berth cannot be deleted');return}editSnap();r.wps.splice(i,1);shiftIdx(r,i,-1);closePop();editCommit(r,'Waypoint deleted',[i])}
-function editIns(i){const r=curR();if(i>=r.wps.length-1)return;editSnap();const a=r.wps[i].p,b=r.wps[i+1].p;let lb=b[1];while(lb-a[1]>180)lb-=360;while(lb-a[1]<-180)lb+=360;r.wps.splice(i+1,0,{p:[(a[0]+b[0])/2,(a[1]+lb)/2],t:'wp',n:''});shiftIdx(r,i+1,1);closePop();editCommit(r,'Waypoint '+(i+2)+' inserted – drag it or tap ✎ Edit to type the position',[i+1,i+2])}
+function editDel(i){const r=curR();if(!r||!(i>=0)||i>=r.wps.length)return;if(i===0||i===r.wps.length-1){toast('Berth cannot be deleted');return}editSnap();r.wps.splice(i,1);shiftIdx(r,i,-1);closePop();editCommit(r,'Waypoint deleted',[i])}
+function editIns(i){const r=curR();if(!r||!(i>=0)||i>=r.wps.length-1)return;editSnap();const a=r.wps[i].p,b=r.wps[i+1].p;let lb=b[1];while(lb-a[1]>180)lb-=360;while(lb-a[1]<-180)lb+=360;r.wps.splice(i+1,0,{p:[(a[0]+b[0])/2,(a[1]+lb)/2],t:'wp',n:''});shiftIdx(r,i+1,1);closePop();editCommit(r,'Waypoint '+(i+2)+' inserted – drag it or tap ✎ Edit to type the position',[i+1,i+2])}
 function editInsBefore(i){if(i<1)return;editIns(i-1)}
 /* undo, index-keyed per-leg values, add by tapping the chart, edit dialog */
 const EUNDO=[];
@@ -4491,7 +4499,7 @@ function plan(){
  if(state.from==null||state.to==null){toast('Choose departure and arrival ports');return}
  syncWarnDangers();
  if(state.from===state.to){toast('Departure and arrival are the same port');return}
- if(!(PPREADY&&typeof DG!=='undefined'&&DG&&ADJ&&ADJ.tx&&ADJ.ecX&&AIDX&&FW)){if(!_pw0)_pw0=Date.now();if(Date.now()-_pw0<20000){$('planbtn').disabled=true;$('planbtn').textContent='Loading chart data…';setTimeout(plan,300);return}}_pw0=0;
+ if(!(PPREADY&&typeof DG!=='undefined'&&DG&&ADJ&&ADJ.tx&&ADJ.ecX&&ADJ.shA&&AIDX&&FW)){if(!_pw0)_pw0=Date.now();if(Date.now()-_pw0<20000){$('planbtn').disabled=true;$('planbtn').textContent='Loading chart data…';setTimeout(plan,300);return}}_pw0=0;
  const A=PORTS[state.from],B=PORTS[state.to];
  let avoid=avoidMask();const forced=bOr(A.t||0,B.t||0);const forcedHit=bAnd(avoid,forced);avoid=bAndNot(avoid,forced);
  store('off',TAGS.filter((t,i)=>bHas(avoidMask(),i)).map(t=>t[0]));store('speed',+$('speed').value);
@@ -4966,7 +4974,7 @@ function splitNav(txt,k,extra){const roman=k.split(' ')[1],T=txt.toUpperCase();c
  return[...by.entries()].map(([id,text])=>({id,src:k,text,issued:'',geo:parseWarning(text),cat:warnCat(text)[0],ext:1}))}
 let PDFJS=null;
 async function pdfText(buf){if(!window.pdfjsLib){const u=await loadJS(['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js']);   pdfjsLib.GlobalWorkerOptions.workerSrc=u.replace('pdf.min.js','pdf.worker.min.js')}
- const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const out=[];
+ const doc=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(buf)}).promise;const out=[];
  for(let p=1;p<=doc.numPages;p++){const c=await(await doc.getPage(p)).getTextContent();let y=null,line=[];c.items.forEach(it=>{const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>2){out.push(line.join(' '));line=[]}y=yy;if(it.str)line.push(it.str)});if(line.length)out.push(line.join(' '))}
  return out.join('\n')}
 let extBusy=false;
@@ -5402,7 +5410,7 @@ $("impP").onclick=()=>{try{importRows(parseText($("paste").value))}catch(e){hst(
 $("file").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;hst("Reading "+fl.name+" …");
  try{let rows;
   if(/\.(csv|txt)$/i.test(fl.name))rows=parseText(await fl.text());
-  else{if(!window.XLSX)throw new Error("Excel reader did not load (check connection). Save as CSV or use the paste box.");
+  else{if(!window.XLSX){try{await loadJS(["lib/xlsx-0.20.3.full.min.js","https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"])}catch(_){}}if(!window.XLSX)throw new Error("Excel reader did not load. Save as CSV or use the paste box.");
    const wb=XLSX.read(await fl.arrayBuffer(),{type:"array"});let pick=null;
    for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""});if(!pick)pick=r;if(r.some(x=>x.some(c=>/draft/i.test(String(c))))){pick=r;break}}
    rows=pick||[]}
@@ -5963,8 +5971,10 @@ function mpRender(){const L=$('mpLegs');L.innerHTML=MP.legs.map((g,k)=>`<div cla
  <div class="tg"><div class="tile"><label>Zone time at port (ZT)</label><span class="sgn"><button type="button" class="pm" tabindex="-1">±</button><input type="text" inputmode="decimal" data-k="${k}" data-f="z" value="${esc(g.z||'')}"></span></div><div class="tile"><label>Delays en route (h)</label><input type="text" inputmode="decimal" data-k="${k}" data-f="x" value="${esc(g.x||'')}"></div><div class="tile"><label>${k===MP.legs.length-1?'Port stay (h) – last port':'Port stay (h)'}</label><input type="text" inputmode="decimal" data-k="${k}" data-f="s" value="${esc(g.s||'')}"></div></div></div>`).join('');mpCalc()}
 function mpAdd(){const last=MP.legs[MP.legs.length-1];MP.legs.push({p:'',d:'',v:last?last.v:($('eSpd').value||$('speed').value||'12'),z:'',s:'',x:''});mpSave();mpRender()}
 function mpDel(k){MP.legs.splice(k,1);mpSave();mpRender()}
-function mpDistOne(k){const a=k?MP.legs[k-1].p:MP.p0,b=MP.legs[k].p;const d=mpDist(a,b);if(d==null){toast('Choose two ports from the list first');return}MP.legs[k].d=d.toFixed(1);mpSave();mpRender();toast(`${a} → ${b}: ${d.toFixed(1)} nm`)}
-function mpDistAll(){let n=0;MP.legs.forEach((g,k)=>{const d=mpDist(k?MP.legs[k-1].p:MP.p0,g.p);if(d!=null){g.d=d.toFixed(1);n++}});mpSave();mpRender();toast(n?`${n} distance${n>1?'s':''} calculated`:'Choose ports from the list first')}
+function seaReady(){return !!(typeof PPREADY!=='undefined'&&PPREADY&&typeof DG!=='undefined'&&DG&&ADJ&&ADJ.tx&&ADJ.ecX&&ADJ.shA&&AIDX&&FW)}
+function mpWait(fn,n){if(seaReady())return false;if((n||0)>150){toast('Sea lanes could not load – reopen the app');return true}if(!n)toast('Loading sea lanes… one moment');setTimeout(()=>fn((n||0)+1),400);return true}
+function mpDistOne(k,n){if(mpWait(m=>mpDistOne(k,m),n))return;const a=k?MP.legs[k-1].p:MP.p0,b=MP.legs[k].p;const d=mpDist(a,b);if(d==null){toast('Choose two ports from the list first');return}MP.legs[k].d=d.toFixed(1);mpSave();mpRender();toast(`${a} → ${b}: ${d.toFixed(1)} nm`)}
+function mpDistAll(w){if(mpWait(m=>mpDistAll(m),w))return;let n=0;MP.legs.forEach((g,k)=>{const d=mpDist(k?MP.legs[k-1].p:MP.p0,g.p);if(d!=null){g.d=d.toFixed(1);n++}});mpSave();mpRender();toast(n?`${n} distance${n>1?'s':''} calculated`:'Choose ports from the list first')}
 function mpCalc(){const out=$('mpOut');const f=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
  const t0=MP.t0?Date.parse(MP.t0+':00Z'):null,z0=f(MP.z0)||0;if(t0==null||!MP.legs.length){out.innerHTML='<p class="muted">Enter the departure ETD and at least one port.</p>';return}
  const ft=(u,z)=>{const d=new Date(u-z*36e5).toISOString();return d.slice(8,10)+'/'+d.slice(5,7)+' '+d.slice(11,16)},fu=u=>{const d=new Date(u).toISOString();return d.slice(8,10)+'/'+d.slice(5,7)+' '+d.slice(11,16)+'Z'};

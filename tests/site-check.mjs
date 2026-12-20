@@ -23,6 +23,8 @@ try {
   await p.goto("http://127.0.0.1:" + srv.address().port + "/", { waitUntil: "load" });
   await p.waitForFunction(() => typeof window.searchPorts === "function" && typeof window.mpDist === "function", null, { timeout: 30000 }).catch(() => {});
   check(await p.evaluate(() => typeof window.searchPorts === "function" && typeof window.mpDist === "function"), "port search and distance functions load");
+  await p.waitForFunction(() => typeof window.seaReady === "function" && window.seaReady(), null, { timeout: 90000 }).catch(() => {});
+  check(await p.evaluate(() => typeof window.seaReady === "function" && window.seaReady()), "sea lanes, depth and ECA data finish loading");
   const r = await p.evaluate(() => { const pick = q => { const l = window.searchPorts(q); return l && l[0] ? (l[0].n ?? l[0]) : null; };
     const A = pick("Longview"), B = pick("Vancouver"), C = pick("Manila"), D = pick("Singapore");
     return { A, B, lv: A && B ? window.mpDist(A, B) : null, ms: C && D ? window.mpDist(C, D) : null }; }).catch(e => ({ err: e.message }));

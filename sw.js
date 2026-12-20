@@ -1,8 +1,8 @@
 /* Passage Planner service worker – app works fully offline after the first visit.
    App shell: cache-first (updated in the background). Libraries from CDNs: cached on first use.
    Live data (warnings, weather, chart tiles): always from the network – the app keeps its own copies. */
-const VER='pp-v39-2026-12-16';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-512.png','./apple-touch-icon.png','./favicon-32.png','./privacy.html'];
+const VER='pp-v40-2026-12-20';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-512.png','./apple-touch-icon.png','./favicon-32.png','./privacy.html','./lib/xlsx-0.20.3.full.min.js'];
 const CDN=/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VER).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
